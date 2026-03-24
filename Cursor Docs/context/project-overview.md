@@ -1,0 +1,38 @@
+# Flyover Studio OS — Project Overview
+
+## Mission
+Build a single Cursor project that functions as the ultimate studio utility for Flyover Studios:
+
+- organize manuals, presets, plugin inventories, and backup media
+- assist with sound design and patch programming
+- support songwriting, arrangement, and lyric development
+- document hardware, signal flow, physical layout, and cabling
+- standardize documentation so future projects remain searchable and stable
+
+## Current source archive summary
+
+### Plugin ecosystem
+- Effects inventory rows: **191**
+- Instrument inventory rows: **30**
+- NI library rows: **105**
+- Existing cleanup strategy present in markdown
+
+### Hardware / synth ecosystems represented
+- **Plinky** preset banks and custom wavetables
+- **Ensoniq VFX-SD** service/manual/MIDI implementation documents and Gotek backup media
+- **Ensoniq Mirage** HFE backup media and configuration files
+- **HeadRush** model reference PDF
+
+## Intended operating modes
+1. **Librarian mode** — inventories, manifests, metadata cleanup, folder normalization
+2. **Studio tech mode** — wiring plans, rack layouts, storage plans, backup plans
+3. **Sound design mode** — patch notes, preset audits, parameter maps, sonic goals
+4. **Songwriting mode** — idea capture, prompt packs, arrangement maps, lyric metaphors
+5. **Session prep mode** — plugin/template suggestions, rig checklists, show prep docs
+
+## Core working principles
+- text metadata is the source of truth; binary assets are referenced, not rewritten
+- preserve backups before renaming or moving anything
+- every generated document should serve an operational purpose
+- prefer manifests, inventories, and reusable templates over one-off notes
+- document assumptions explicitly when information is incomplete

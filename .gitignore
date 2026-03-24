@@ -1,0 +1,25 @@
+# Binary assets — too large for git, managed as source media
+*.HFE
+*.hfe
+*.UF2
+*.uf2
+*.IMG
+*.img
+*.zip
+*.ZIP
+
+# Spreadsheets — tracked manually, not in git
+*.xlsx
+*.XLSX
+
+# PDFs — reference material, not version-controlled
+*.pdf
+*.PDF
+
+# OS metadata
+.DS_Store
+**/.DS_Store
+
+# Backup media directories
+VFX-SD Backup/
+mirage-backup/

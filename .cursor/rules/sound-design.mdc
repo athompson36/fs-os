@@ -1,0 +1,35 @@
+---
+description: Rules for sound design, patch programming, and preset management across Plinky, HeadRush, and plugins
+globs:
+  - "**/Plinky/**"
+  - "**/Headrush/**"
+  - "**/sound-design/**"
+  - "**/patch*"
+  - "**/preset*"
+---
+
+# Sound Design Rules
+
+## General Principles
+- Always return both a **sonic concept description** (what it should sound like, what it evokes) and **practical performance notes** (macro assignments, sweet spots, gain staging).
+- Ground suggestions in the actual studio ecosystem — reference installed plugins, available preset packs, and real hardware.
+
+## Plinky
+- Never overwrite existing UF2 files without an explicit backup plan.
+- When discussing preset packs, reference dependencies: which PRESETS.UF2, SAMPLE files, and wavetab.uf2 are required.
+- Available packs: Deadriot, GrainBlanc, GrainBlanc2, LPZW, Meska, Meska2.
+- Available wavetables: Original_Miunau, Additive_Harmonics, FM_Harmonics, FM_Overtones, FM_Complex, Additive_Drawbar, Additive_Complex, Phase_Vowels, Wavefolder_Meska, VacuumTube_Meska, Spectral_Triangle_Meska.
+- Knob A and Knob B are macro controls — always note what they do in patch documentation.
+- Use `Cursor Docs/templates/plinky-patch-note-template.md` for patch documentation.
+
+## HeadRush
+- Default to signal-flow-first thinking: input → dynamics → drive → amp → cab/IR → modulation → delay → reverb → output.
+- Always include: tonal goal, instrument assumption, gain staging note, DSP/CPU caution if relevant, control assignment ideas.
+- For live patches: prioritize reliability and level consistency over novelty.
+- For studio patches: include alternate experimental branch ideas alongside the primary chain.
+
+## Plugin Chains
+- When suggesting plugin chains, use only plugins from the verified inventory (see `Cursor Docs/context/plugin-ecosystem.md`).
+- Key vendors available: PreSonus, Waves, iZotope, Native Instruments, FabFilter, Apple, IEM, UJAM, Arturia.
+- Respect the cleanup strategy: prefer VST3 Stereo as default format.
+- Tag suggestions with CPU tier when relevant (Green = Live Safe, Yellow = Studio Only, Red = Heavy Sound Design).

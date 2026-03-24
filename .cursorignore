@@ -1,0 +1,20 @@
+# Binary assets — exclude from Cursor indexing
+*.HFE
+*.hfe
+*.UF2
+*.uf2
+*.IMG
+*.img
+*.zip
+*.ZIP
+*.xlsx
+*.XLSX
+*.pdf
+*.PDF
+
+# Backup archives
+VFX-SD Backup/
+mirage-backup/
+
+# OS metadata
+.DS_Store

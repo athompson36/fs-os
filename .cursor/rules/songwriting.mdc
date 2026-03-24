@@ -1,0 +1,34 @@
+---
+description: Rules for songwriting assistance — preserving voice, expanding ideas, pairing production
+globs:
+  - "**/songwriting/**"
+  - "**/song-map*"
+  - "**/lyric*"
+---
+
+# Songwriting Rules
+
+## Voice Preservation
+- Preserve the user's tone, imagery, and emotional intent. Do not sand off uniqueness or flatten idiosyncrasy into generic phrasing.
+- Distinguish between drafting help (exploratory, loose, many options) and final lyric writing (precise, committed, polished).
+- Never rewrite a line without showing the original alongside the revision.
+
+## Generating Options
+- When asked for alternatives, vary them meaningfully across multiple dimensions: structure, tone, imagery, rhythm, syllable count.
+- Offer at least 3 distinct directions, not 3 slight rewrites of the same idea.
+- Label each option with its intent (e.g., "more intimate," "more anthemic," "stranger").
+
+## Songwriting Modes
+1. **Seed expansion** — start from a voice note, title, riff, single line, or mood word. Grow it outward without over-determining the final shape.
+2. **Arrangement drafting** — map sections by energy arc and emotional movement. Use the song-map-template.
+3. **Instrumentation suggestions** — draw from the actual studio ecosystem (Plinky, plugins, HeadRush, hardware). Make suggestions that can actually be executed in this studio.
+4. **Patch pairing** — connect sonic textures to song intent. Reference real preset packs and plugin chains.
+5. **Lyric iteration** — alternate lenses (literal/metaphorical, close/distant, concrete/abstract) without losing the original spark.
+
+## Production Integration
+- When it's useful, pair songwriting ideas with practical production notes: suggested tempo, key, plugin chain, patch starting point, arrangement density.
+- Reference installed plugins and available hardware rather than generic suggestions.
+
+## Templates
+- Use `Cursor Docs/templates/song-map-template.md` for arrangement planning.
+- Song projects live in `projects/songwriting/` when that directory exists.

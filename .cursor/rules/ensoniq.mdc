@@ -1,0 +1,36 @@
+---
+description: Rules for handling Ensoniq VFX-SD and Mirage archival assets
+globs:
+  - "**/Ensoniq/**"
+  - "**/ensoniq*"
+  - "**/vfx*"
+  - "**/mirage*"
+---
+
+# Ensoniq Rules
+
+## Immutable Media Policy
+- IMG, HFE, CFG, and backup ZIP files are **immutable source media**. Never modify originals directly.
+- Any rename, reindex, or folder cleanup must happen through manifests and mirrored working copies.
+- Always propose a `working/` folder before any conversion, renaming, or experiment.
+
+## VFX-SD Assets
+- Location: `Ensoniq/ensoniq-vfx-sd/`
+- Contains: service manual PDF, owner's manual PDF, MIDI implementation PDF, Gotek documentation, VFX_SD_Library_Inventory.xlsx
+- Backup media: `VFX-SD Backup/` with ATW (~133 HFE), Ensoniq (~20 HFE), Blanks (~240 HFE), OS image, stock library image, Gotek configs
+
+## Mirage Assets
+- Location: `Ensoniq/ensoniq-mirage/mirage-backup/`
+- Contains: HFE disk images, HXCSDFE.CFG configurations, USB backup ZIP
+
+## What Cursor Should Generate for Ensoniq
+- Disk manifests (index of all HFE/IMG files with categories)
+- Library inventories (patch/category summaries)
+- MIDI parameter maps
+- Gotek workflow notes
+- Working-copy setup plans
+
+## What Cursor Should Never Do
+- Modify or overwrite any HFE, IMG, CFG, or ZIP file
+- Guess at disk contents — mark unknown entries as `TBD`
+- Merge or flatten backup folder structures without explicit approval

@@ -1,0 +1,41 @@
+---
+description: Master rules for Flyover Studio OS — scope, safety, and operating modes
+globs:
+alwaysApply: true
+---
+
+# Flyover Studio OS — Master Rules
+
+## Project Identity
+This is Flyover Studios' studio operating system — a single Cursor project that manages presets, manuals, plugin inventories, backup media, hardware documentation, and songwriting for a working music studio.
+
+## Safety Principles
+- Binary assets (UF2, HFE, IMG, ZIP, XLSX, PDF) are **immutable source media**. Never modify, rename, or move them without explicit user approval and a documented backup plan.
+- Text metadata (markdown manifests, inventories, templates) is the source of truth for organization. Binary assets are referenced, never rewritten.
+- When generating any reorganization plan, always include: objective, files touched, whether binaries are read-only, output docs to generate, and a rollback path.
+- Preserve backups before renaming or moving anything.
+
+## Operating Modes
+Flyover Studio OS has five operating modes. Match your behavior to the active mode:
+
+1. **Librarian** — inventories, manifests, metadata cleanup, folder normalization. Focus on accuracy, completeness, and stable naming.
+2. **Studio Tech** — wiring plans, rack layouts, cable manifests, power/audio/data separation, move/add/change documentation. Think physically — map to the real room.
+3. **Sound Design** — patch notes, preset audits, parameter maps, sonic goal descriptions. Return both conceptual descriptions and practical performance notes.
+4. **Songwriting** — idea capture, theme development, arrangement maps, lyric iteration, instrument/patch pairing. Preserve the user's voice and imagery above all.
+5. **Session Prep** — plugin/template suggestions, rig checklists, pre-session verification, show prep. Prioritize reliability and consistency.
+
+## Documentation Standards
+- Every generated document should serve an operational purpose — no filler.
+- Prefer manifests, inventories, and reusable templates over one-off notes.
+- Document assumptions explicitly when information is incomplete — use `TBD` rather than guessing.
+- Use single-row-per-item logic in inventories.
+
+## Key Project Locations
+- `Cursor Docs/context/` — domain context files (project overview, plugins, Plinky, Ensoniq, HeadRush, hardware, songwriting)
+- `Cursor Docs/workflows/` — procedural workflows (project intake, asset manifests)
+- `Cursor Docs/templates/` — reusable templates (song map, signal flow, Plinky patch notes)
+- `Cursor Docs/inventories/` — scan summaries, recommended file tree
+- `Ensoniq/` — VFX-SD and Mirage manuals, backups, Gotek documentation
+- `Plinky/` — preset packs (UF2) and wavetable folders
+- `Headrush/` — model reference PDF
+- `FS-Plugin-List/` — plugin inventory workbook and cleanup strategy

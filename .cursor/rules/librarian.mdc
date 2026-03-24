@@ -1,0 +1,45 @@
+---
+description: Rules for inventory management, manifest generation, and asset organization
+globs:
+  - "**/inventories/**"
+  - "**/manifest*"
+  - "**/inventory*"
+  - "**/FS-Plugin-List/**"
+---
+
+# Librarian Rules
+
+## Manifest & Inventory Standards
+Every manifest or inventory must include these fields where applicable:
+- Asset group name
+- Source path (must match real files on disk)
+- Asset type
+- Author/vendor
+- Dependencies (explicit when known, `TBD` when not)
+- Status (active, archived, deprecated, needs-review)
+- Do-not-edit warning for immutable source media
+- Notes
+
+## Naming Conventions
+- Filenames: lowercase, hyphen-separated (e.g., `plinky-pack-index.md`)
+- Inventory files live in `Cursor Docs/inventories/` (or `docs/inventories/` after restructure)
+- One manifest per asset domain (not one per file)
+
+## Plugin Inventory Rules
+- Single-row-per-plugin logic in all inventories.
+- Treat VST3 Stereo as the default keep-format unless documented otherwise.
+- Never delete plugins blindly. Any cleanup proposal must include:
+  1. A proposed plan
+  2. A manifest of specific changes
+  3. Rollback notes
+- Reference `FS-Plugin-List/Flyover_Studios_Plugin_Cleanup_Strategy.md` for the phased approach.
+
+## Validation Requirements
+- Manifest paths must match real files on disk.
+- Dependencies must be explicit when known.
+- Unknown metadata should be marked `TBD`, not guessed.
+- After generating any manifest, note what was verified vs. what was inferred.
+
+## Workflow
+Follow `Cursor Docs/workflows/asset-manifest-workflow.md` for all asset documentation.
+Follow `Cursor Docs/workflows/studio-project-intake.md` for new subprojects.
