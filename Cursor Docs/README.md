@@ -17,8 +17,9 @@ The source archive contains these major content areas:
   - `Flyover_Studios_Plugin_Cleanup_Strategy.md`
 - **Plinky** preset libraries and wavetable packs
 - **Ensoniq** VFX-SD and Mirage manuals, MIDI docs, and Gotek/USB backup media
-- **Headrush** model PDF
+- **Headrush** model PDF, expanded model spreadsheet (see `Headrush/`)
 - **Arturia** folder placeholder for future content
+- **Projects** — per-project Cursor context for active music work (e.g. ALLORE, Flyover States / Drew Spaceman); see `Cursor Docs/inventories/projects-index.md`
 
 ## High-value facts pulled into context
 
@@ -31,8 +32,8 @@ The source archive contains these major content areas:
 
 1. Drop this pack into the root of your Cursor project.
 2. Merge `.cursor/rules/` into your project rules folder.
-3. Keep `docs/context/` committed so Cursor always has stable studio memory.
-4. Treat `docs/inventories/` as the canonical place for generated manifests and inventories.
+3. Keep `Cursor Docs/context/` (or `docs/context/` after restructure) committed so Cursor always has stable studio memory.
+4. Treat `Cursor Docs/inventories/` as the canonical place for generated manifests and inventories (including **`projects-index.md`**).
 5. Use the workflow templates before asking Cursor to generate new documentation or reorganize assets.
 
 ## Recommended next project folders

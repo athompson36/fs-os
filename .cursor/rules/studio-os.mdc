@@ -34,8 +34,9 @@ Flyover Studio OS has five operating modes. Match your behavior to the active mo
 - `Cursor Docs/context/` — domain context files (project overview, plugins, Plinky, Ensoniq, HeadRush, hardware, songwriting)
 - `Cursor Docs/workflows/` — procedural workflows (project intake, asset manifests)
 - `Cursor Docs/templates/` — reusable templates (song map, signal flow, Plinky patch notes)
-- `Cursor Docs/inventories/` — scan summaries, recommended file tree
+- `Cursor Docs/inventories/` — scan summaries, recommended file tree, **`projects-index.md`** (index of `Projects/`)
+- `Projects/` — active music/production contexts; each subfolder may include `*_cursor_context.md`
 - `Ensoniq/` — VFX-SD and Mirage manuals, backups, Gotek documentation
 - `Plinky/` — preset packs (UF2) and wavetable folders
-- `Headrush/` — model reference PDF
+- `Headrush/` — model reference PDF, HeadRush model spreadsheet(s)
 - `FS-Plugin-List/` — plugin inventory workbook and cleanup strategy

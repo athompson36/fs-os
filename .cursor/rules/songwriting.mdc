@@ -2,6 +2,8 @@
 description: Rules for songwriting assistance — preserving voice, expanding ideas, pairing production
 globs:
   - "**/songwriting/**"
+  - "**/Projects/**"
+  - "**/*cursor_context*.md"
   - "**/song-map*"
   - "**/lyric*"
 ---
@@ -31,4 +33,4 @@ globs:
 
 ## Templates
 - Use `Cursor Docs/templates/song-map-template.md` for arrangement planning.
-- Song projects live in `projects/songwriting/` when that directory exists.
+- **Active artist/release context** lives under **`Projects/<name>/`** (see `Cursor Docs/inventories/projects-index.md`). Optional future hub: `Projects/songwriting/` for cross-project idea indices when created.

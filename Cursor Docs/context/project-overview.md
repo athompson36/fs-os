@@ -23,6 +23,9 @@ Build a single Cursor project that functions as the ultimate studio utility for 
 - **Ensoniq Mirage** HFE backup media and configuration files
 - **HeadRush** model reference PDF
 
+### Active creative projects (Cursor context)
+Songwriting and production context for specific artists/releases lives under **`Projects/`** at the repo root. See **`Cursor Docs/inventories/projects-index.md`** for a row-per-project index and paths to each `*_cursor_context.md` file.
+
 ## Intended operating modes
 1. **Librarian mode** — inventories, manifests, metadata cleanup, folder normalization
 2. **Studio tech mode** — wiring plans, rack layouts, storage plans, backup plans

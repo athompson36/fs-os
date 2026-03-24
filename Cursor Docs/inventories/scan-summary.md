@@ -6,6 +6,7 @@
 - FS-Plugin-List
 - Headrush
 - Plinky
+- **Projects** — active music/production contexts (see `Cursor Docs/inventories/projects-index.md`)
 
 ## Plugin workbook stats
 - Effects rows: 191
@@ -34,16 +35,22 @@
 - Wavetable_10_VacuumTube_Meska
 - Wavetable_11_Spectral_Triangle_Meska
 
+## Active projects (text context)
+- **`Projects/ALLORE/`** — `ALLORE_cursor_context.md` (ALLORE vs Drew Spaceman lane, tempo/key, Maschine, bass/HeadRush).
+- **`Projects/Flyover States/`** — `flyover_states_drew_spaceman_cursor_context.md` (Flyover States / Drew Spaceman creative framework).
+
+Canonical index: **`Cursor Docs/inventories/projects-index.md`**.
+
 ## Immediate inventory gaps
 - no consolidated hardware inventory yet
 - no cable inventory yet
 - no rack / desk layout docs yet
-- no song idea index yet
+- no cross-project **song idea index** yet (per-project context exists under `Projects/`; optional hub still TBD)
 - no preset manifest index yet
 
 ## Highest-value next files to create
-1. `docs/inventories/hardware-inventory.md`
-2. `docs/inventories/cable-inventory.md`
-3. `docs/inventories/plinky-pack-index.md`
-4. `docs/inventories/vfx-sd-disk-manifest.md`
-5. `projects/songwriting/song-idea-index.md`
+1. `Cursor Docs/inventories/hardware-inventory.md` (or `docs/inventories/...` after restructure)
+2. `Cursor Docs/inventories/cable-inventory.md`
+3. `Cursor Docs/inventories/plinky-pack-index.md`
+4. `Cursor Docs/inventories/vfx-sd-disk-manifest.md`
+5. Optional: `Projects/songwriting/song-idea-index.md` **or** `Cursor Docs/inventories/song-idea-index.md` — pick one canonical location and link from `projects-index.md`

@@ -22,8 +22,12 @@ This Cursor project should help with songwriting in a way that supports Flyover 
 - when asked for options, vary them meaningfully: structure, tone, imagery, rhythm
 - pair songwriting ideas with practical production notes when useful
 
+## Active project context (current repo)
+- Per-artist or per-release notes: **`Projects/<name>/`** with a `*_cursor_context.md` file. Index: **`Cursor Docs/inventories/projects-index.md`**.
+- Examples on disk: **ALLORE**, **Flyover States** (Drew Spaceman).
+
 ## Recommended future docs
-- `projects/songwriting/song-idea-index.md`
-- `projects/songwriting/lyric-fragments.md`
-- `docs/templates/songwriting-session-template.md`
-- `docs/templates/song-map-template.md`
+- `Projects/songwriting/song-idea-index.md` (or `Cursor Docs/inventories/song-idea-index.md` — one canonical location)
+- `Projects/songwriting/lyric-fragments.md` (optional; same folder as idea index)
+- `Cursor Docs/templates/songwriting-session-template.md` (TBD)
+- `Cursor Docs/templates/song-map-template.md` (exists)
