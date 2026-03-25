@@ -22,6 +22,7 @@ The source archive contains these major content areas:
 - **Projects** — per-project Cursor context for active music work (e.g. ALLORE, Flyover States / Drew Spaceman); see `Cursor Docs/inventories/projects-index.md`
 - **Zynthian** — V4 quick links + README; full context in `Cursor Docs/context/zynthian-context.md`
 - **Joue** — Play user guide PDF + README; context in `Cursor Docs/context/joue-play-context.md`; equipment row in `Cursor Docs/inventories/hardware-inventory.md`
+- **Notation / MIDI** — **Guitar Pro 8** (TAB + score + **GM drums** + `.mid` export): `Cursor Docs/context/guitar-pro-midi-context.md`, `Cursor Docs/workflows/guitar-pro-8-midi-export.md`, `Cursor Docs/inventories/software-inventory.md`
 
 ## High-value facts pulled into context
 

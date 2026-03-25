@@ -15,6 +15,8 @@ Single-row-per-item inventory. Update when gear is added, sold, or re-racked. Us
 
 ## Related documentation
 
+- `Cursor Docs/context/guitar-pro-midi-context.md` — Guitar Pro 8, GM drums, MIDI export
+- `Cursor Docs/inventories/software-inventory.md` — **SW-001** Guitar Pro 8
 - `Cursor Docs/context/zynthian-context.md`
 - `Cursor Docs/context/joue-play-context.md`
 - `Cursor Docs/workflows/zynthian-joue-midi-setup.md`

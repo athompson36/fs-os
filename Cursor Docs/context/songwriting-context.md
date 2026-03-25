@@ -26,6 +26,9 @@ This Cursor project should help with songwriting in a way that supports Flyover 
 - Per-artist or per-release notes: **`Projects/<name>/`** with a `*_cursor_context.md` file. Index: **`Cursor Docs/inventories/projects-index.md`**.
 - Examples on disk: **ALLORE**, **Flyover States** (Drew Spaceman).
 
+## Tab, score, and MIDI
+- **Guitar Pro 8** is the studio standard for **TAB + notation** and **MIDI export** (guitar, bass, keys, **GM drums**). Context: **`Cursor Docs/context/guitar-pro-midi-context.md`**; export workflow: **`Cursor Docs/workflows/guitar-pro-8-midi-export.md`**.
+
 ## Recommended future docs
 - `Projects/songwriting/song-idea-index.md` (or `Cursor Docs/inventories/song-idea-index.md` — one canonical location)
 - `Projects/songwriting/lyric-fragments.md` (optional; same folder as idea index)

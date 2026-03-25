@@ -6,6 +6,9 @@ globs:
   - "**/Zynthian/**"
   - "**/Joue/**"
   - "**/sound-design/**"
+  - "**/scores/**"
+  - "**/tablature/**"
+  - "**/*.mid"
   - "**/patch*"
   - "**/preset*"
 ---
@@ -34,6 +37,11 @@ globs:
 - Ground routing in `Cursor Docs/context/zynthian-context.md` and `Cursor Docs/context/joue-play-context.md`; MIDI channel plan in `Cursor Docs/workflows/zynthian-joue-midi-setup.md`.
 - Remember: **one physical Joué overlay** on the board at a time unless another controller is added.
 - Prefer **classic channel-per-chain** maps for multitimbral Zynthian unless MPE is explicitly required; call out CC74/Y-axis clashes with synth engines.
+
+## Guitar Pro 8 → MIDI
+- **Source of truth** for written parts: **Guitar Pro 8**; see `Cursor Docs/context/guitar-pro-midi-context.md` and export steps in `Cursor Docs/workflows/guitar-pro-8-midi-export.md`.
+- **GM drums:** exported drum tracks should remain **GM note-number** compatible; after import, assign **MIDI channel** per Zynthian chain or DAW track as needed.
+- When suggesting MIDI-driven production, assume `.mid` can be **regenerated from GP** — prefer keeping `.gp` + exported `.mid` in sync.
 
 ## Plugin Chains
 - When suggesting plugin chains, use only plugins from the verified inventory (see `Cursor Docs/context/plugin-ecosystem.md`).

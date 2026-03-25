@@ -31,8 +31,8 @@ Flyover Studio OS has five operating modes. Match your behavior to the active mo
 - Use single-row-per-item logic in inventories.
 
 ## Key Project Locations
-- `Cursor Docs/context/` — domain context files (project overview, plugins, Plinky, Ensoniq, HeadRush, hardware, songwriting)
-- `Cursor Docs/workflows/` — procedural workflows (project intake, asset manifests)
+- `Cursor Docs/context/` — domain context files (project overview, plugins, Plinky, Ensoniq, HeadRush, hardware, songwriting, **Guitar Pro / MIDI**)
+- `Cursor Docs/workflows/` — procedural workflows (project intake, asset manifests, **Guitar Pro 8 → MIDI export**)
 - `Cursor Docs/templates/` — reusable templates (song map, signal flow, Plinky patch notes)
 - `Cursor Docs/inventories/` — scan summaries, recommended file tree, **`projects-index.md`** (index of `Projects/`)
 - `Projects/` — active music/production contexts; each subfolder may include `*_cursor_context.md`
@@ -42,4 +42,6 @@ Flyover Studio OS has five operating modes. Match your behavior to the active mo
 - `Zynthian/` — V4 reference links + README (context: `Cursor Docs/context/zynthian-context.md`)
 - `Joue/` — Joué Play PDF guide + README (context: `Cursor Docs/context/joue-play-context.md`)
 - `Cursor Docs/inventories/hardware-inventory.md` — equipment list (Zynthian, Joué, etc.)
+- `Cursor Docs/inventories/software-inventory.md` — notation / production apps (**Guitar Pro 8**)
+- `Cursor Docs/context/guitar-pro-midi-context.md` — TAB + score + **GM drums** + MIDI export conventions
 - `FS-Plugin-List/` — plugin inventory workbook and cleanup strategy

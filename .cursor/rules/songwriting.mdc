@@ -6,6 +6,9 @@ globs:
   - "**/*cursor_context*.md"
   - "**/song-map*"
   - "**/lyric*"
+  - "**/scores/**"
+  - "**/tablature/**"
+  - "**/*.mid"
 ---
 
 # Songwriting Rules
@@ -31,6 +34,13 @@ globs:
 - When it's useful, pair songwriting ideas with practical production notes: suggested tempo, key, plugin chain, patch starting point, arrangement density.
 - Reference installed plugins and available hardware rather than generic suggestions.
 
+## Notation and MIDI (Guitar Pro 8)
+- **Authoritative parts** for guitar, bass, keys, and drums: **Guitar Pro 8** (see `Cursor Docs/context/guitar-pro-midi-context.md`, **SW-001** in `Cursor Docs/inventories/software-inventory.md`).
+- **Drums:** use **General MIDI (GM)** mapping in GP; conventional GM kit playback often expects **MIDI channel 10** — remap at import if the target (e.g. Zynthian chain) uses another channel.
+- **MIDI files:** export via GP (**workflow:** `Cursor Docs/workflows/guitar-pro-8-midi-export.md`) for any instrument — full multitrack `.mid` or solo/mute for **per-instrument** exports.
+- Cursor does **not** replace GP for engraving; supply chord/rhythm/G**M drum note** guidance when helping transcribe or arrange.
+
 ## Templates
 - Use `Cursor Docs/templates/song-map-template.md` for arrangement planning.
 - **Active artist/release context** lives under **`Projects/<name>/`** (see `Cursor Docs/inventories/projects-index.md`). Optional future hub: `Projects/songwriting/` for cross-project idea indices when created.
+- Prefer project subfolders like **`scores/`** or **`tablature/`** for `.gp` sources and exported `.mid` (naming convention in guitar-pro-midi-context).

@@ -24,7 +24,9 @@ This project should support physical studio optimization, not just digital asset
 
 ## Inventories and templates
 - **Hardware:** `Cursor Docs/inventories/hardware-inventory.md` (includes **Zynthian V4**, **Joué Play + Pro**, overlays).
+- **Software:** `Cursor Docs/inventories/software-inventory.md` (**Guitar Pro 8**).
 - **Zynthian / Joué MIDI workflow:** `Cursor Docs/workflows/zynthian-joue-midi-setup.md`
+- **Guitar Pro → MIDI:** `Cursor Docs/workflows/guitar-pro-8-midi-export.md`
 
 ## Recommended future docs
 - `Cursor Docs/inventories/cable-inventory.md`

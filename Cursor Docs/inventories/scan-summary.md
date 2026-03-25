@@ -45,6 +45,7 @@ Canonical index: **`Cursor Docs/inventories/projects-index.md`**.
 
 ## Immediate inventory gaps
 - hardware inventory **started** — `Cursor Docs/inventories/hardware-inventory.md` (Zynthian V4, Joué Play + Pro + overlays); fill serials, locations, final MIDI channel map
+- software inventory **started** — `Cursor Docs/inventories/software-inventory.md` (**Guitar Pro 8** / SW-001); fill license + machine fields
 - no cable inventory yet
 - no rack / desk layout docs yet
 - no cross-project **song idea index** yet (per-project context exists under `Projects/`; optional hub still TBD)
