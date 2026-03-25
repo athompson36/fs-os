@@ -1,0 +1,5 @@
+Zynthian Repo:
+https://github.com/zynthian
+
+Zynthian Wiki/Manual:
+https://wiki.zynthian.org/index.php/Zynthian_Users_Guide
