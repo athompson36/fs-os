@@ -5,8 +5,10 @@
 - Ensoniq
 - FS-Plugin-List
 - Headrush
+- **Joue** — Joué Play user guide PDF + `README.md` (see `Cursor Docs/context/joue-play-context.md`)
 - Plinky
 - **Projects** — active music/production contexts (see `Cursor Docs/inventories/projects-index.md`)
+- **Zynthian** — wiki/repo quick links + `README.md` (see `Cursor Docs/context/zynthian-context.md`)
 
 ## Plugin workbook stats
 - Effects rows: 191
@@ -42,14 +44,14 @@
 Canonical index: **`Cursor Docs/inventories/projects-index.md`**.
 
 ## Immediate inventory gaps
-- no consolidated hardware inventory yet
+- hardware inventory **started** — `Cursor Docs/inventories/hardware-inventory.md` (Zynthian V4, Joué Play + Pro + overlays); fill serials, locations, final MIDI channel map
 - no cable inventory yet
 - no rack / desk layout docs yet
 - no cross-project **song idea index** yet (per-project context exists under `Projects/`; optional hub still TBD)
 - no preset manifest index yet
 
 ## Highest-value next files to create
-1. `Cursor Docs/inventories/hardware-inventory.md` (or `docs/inventories/...` after restructure)
+1. ~~`Cursor Docs/inventories/hardware-inventory.md`~~ — created (expand as gear accrues)
 2. `Cursor Docs/inventories/cable-inventory.md`
 3. `Cursor Docs/inventories/plinky-pack-index.md`
 4. `Cursor Docs/inventories/vfx-sd-disk-manifest.md`

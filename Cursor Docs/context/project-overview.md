@@ -22,6 +22,8 @@ Build a single Cursor project that functions as the ultimate studio utility for 
 - **Ensoniq VFX-SD** service/manual/MIDI implementation documents and Gotek backup media
 - **Ensoniq Mirage** HFE backup media and configuration files
 - **HeadRush** model reference PDF
+- **Zynthian V4** — open synth/groovebox (see `Zynthian/`, `Cursor Docs/context/zynthian-context.md`)
+- **Joué Play** + **Pro Option** — MPE-capable controller with Keys, Piano, Drum, Guitar/strings, Audio overlays (see `Joue/`, `Cursor Docs/context/joue-play-context.md`)
 
 ### Active creative projects (Cursor context)
 Songwriting and production context for specific artists/releases lives under **`Projects/`** at the repo root. See **`Cursor Docs/inventories/projects-index.md`** for a row-per-project index and paths to each `*_cursor_context.md` file.

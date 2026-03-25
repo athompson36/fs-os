@@ -1,8 +1,10 @@
 ---
-description: Rules for sound design, patch programming, and preset management across Plinky, HeadRush, and plugins
+description: Rules for sound design, patch programming, and preset management across Plinky, HeadRush, Zynthian, Joué, and plugins
 globs:
   - "**/Plinky/**"
   - "**/Headrush/**"
+  - "**/Zynthian/**"
+  - "**/Joue/**"
   - "**/sound-design/**"
   - "**/patch*"
   - "**/preset*"
@@ -27,6 +29,11 @@ globs:
 - Always include: tonal goal, instrument assumption, gain staging note, DSP/CPU caution if relevant, control assignment ideas.
 - For live patches: prioritize reliability and level consistency over novelty.
 - For studio patches: include alternate experimental branch ideas alongside the primary chain.
+
+## Zynthian + Joué Play
+- Ground routing in `Cursor Docs/context/zynthian-context.md` and `Cursor Docs/context/joue-play-context.md`; MIDI channel plan in `Cursor Docs/workflows/zynthian-joue-midi-setup.md`.
+- Remember: **one physical Joué overlay** on the board at a time unless another controller is added.
+- Prefer **classic channel-per-chain** maps for multitimbral Zynthian unless MPE is explicitly required; call out CC74/Y-axis clashes with synth engines.
 
 ## Plugin Chains
 - When suggesting plugin chains, use only plugins from the verified inventory (see `Cursor Docs/context/plugin-ecosystem.md`).

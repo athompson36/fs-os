@@ -20,6 +20,8 @@ The source archive contains these major content areas:
 - **Headrush** model PDF, expanded model spreadsheet (see `Headrush/`)
 - **Arturia** folder placeholder for future content
 - **Projects** — per-project Cursor context for active music work (e.g. ALLORE, Flyover States / Drew Spaceman); see `Cursor Docs/inventories/projects-index.md`
+- **Zynthian** — V4 quick links + README; full context in `Cursor Docs/context/zynthian-context.md`
+- **Joue** — Play user guide PDF + README; context in `Cursor Docs/context/joue-play-context.md`; equipment row in `Cursor Docs/inventories/hardware-inventory.md`
 
 ## High-value facts pulled into context
 

@@ -39,4 +39,7 @@ Flyover Studio OS has five operating modes. Match your behavior to the active mo
 - `Ensoniq/` — VFX-SD and Mirage manuals, backups, Gotek documentation
 - `Plinky/` — preset packs (UF2) and wavetable folders
 - `Headrush/` — model reference PDF, HeadRush model spreadsheet(s)
+- `Zynthian/` — V4 reference links + README (context: `Cursor Docs/context/zynthian-context.md`)
+- `Joue/` — Joué Play PDF guide + README (context: `Cursor Docs/context/joue-play-context.md`)
+- `Cursor Docs/inventories/hardware-inventory.md` — equipment list (Zynthian, Joué, etc.)
 - `FS-Plugin-List/` — plugin inventory workbook and cleanup strategy

@@ -22,9 +22,12 @@ This project should support physical studio optimization, not just digital asset
   - temporary session wiring
   - live rig wiring
 
+## Inventories and templates
+- **Hardware:** `Cursor Docs/inventories/hardware-inventory.md` (includes **Zynthian V4**, **Joué Play + Pro**, overlays).
+- **Zynthian / Joué MIDI workflow:** `Cursor Docs/workflows/zynthian-joue-midi-setup.md`
+
 ## Recommended future docs
-- `docs/inventories/hardware-inventory.md`
-- `docs/inventories/cable-inventory.md`
-- `docs/inventories/port-map.md`
-- `docs/workflows/studio-layout-audit.md`
-- `docs/templates/signal-flow-template.md`
+- `Cursor Docs/inventories/cable-inventory.md`
+- `Cursor Docs/inventories/port-map.md`
+- `Cursor Docs/workflows/studio-layout-audit.md`
+- `Cursor Docs/templates/signal-flow-template.md`
