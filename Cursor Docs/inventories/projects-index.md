@@ -4,7 +4,7 @@ Single-row inventory of **active creative / production contexts** kept under the
 
 | Project folder | Context file | Role | Last updated (in file) | Notes |
 |----------------|--------------|------|------------------------|--------|
-| `Projects/ALLORE/` | `ALLORE_cursor_context.md` | ALLORE (Antonio/Toni) crossover with Drew Spaceman; West Coast + line-dance groove; **95 BPM**, **Eb**; Maschine / live bass / 12-string / HeadRush Core bass chain | 2026-03-24 | Collaborators: Andrew Thompson (Drew Spaceman), Branden Kuersteiner (The Dank, bass). Brand/visual rules and chord progressions documented in context file. |
+| `Projects/ALLORE/` | `ALLORE_cursor_context.md` | ALLORE (Antonio/Toni) crossover with Drew Spaceman; West Coast + line-dance groove; **95 BPM**, **Eb**; Maschine / live bass / 12-string / HeadRush Core bass chain | 2026-03-24 | Collaborators: Andrew Thompson (Drew Spaceman), Branden Kuersteiner (The Dank, bass). Brand/visual rules and chord progressions documented in context file. **Song:** *Let Me Vibe* — `Let Me Vibe/LET_ME_VIBE_musical_context.md` + `Let Me Vibe/scratch/` (per-instrument Markdown → GP later). |
 | `Projects/Flyover States/` | `flyover_states_drew_spaceman_cursor_context.md` | Flyover States / **Drew Spaceman** persona; cosmic-psychedelic Americana; production and lyric guidance | TBD in file | Overlaps The Dank, Flyover Records, FS-Tech; HeadRush Core and E♭ / Martin DX12 half-step-down context. |
 
 ## Conventions

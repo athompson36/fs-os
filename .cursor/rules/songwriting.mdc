@@ -44,3 +44,4 @@ globs:
 - Use `Cursor Docs/templates/song-map-template.md` for arrangement planning.
 - **Active artist/release context** lives under **`Projects/<name>/`** (see `Cursor Docs/inventories/projects-index.md`). Optional future hub: `Projects/songwriting/` for cross-project idea indices when created.
 - Prefer project subfolders like **`scores/`** or **`tablature/`** for `.gp` sources and exported `.mid` (naming convention in guitar-pro-midi-context).
+- **Pre-GP exploration:** use **`scratch/`** per song with one Markdown per instrument; drums use **16-step Maschine-style** rows (`Cursor Docs/templates/project-instrument-scratch-pads.md`). Example: `Projects/ALLORE/Let Me Vibe/scratch/`.
