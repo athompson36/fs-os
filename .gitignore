@@ -23,3 +23,6 @@
 # Backup media directories
 VFX-SD Backup/
 mirage-backup/
+
+# Local secrets (license keys, etc.) — never commit
+.secrets/

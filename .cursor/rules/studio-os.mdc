@@ -42,6 +42,6 @@ Flyover Studio OS has five operating modes. Match your behavior to the active mo
 - `Zynthian/` — V4 reference links + README (context: `Cursor Docs/context/zynthian-context.md`)
 - `Joue/` — Joué Play PDF guide + README (context: `Cursor Docs/context/joue-play-context.md`)
 - `Cursor Docs/inventories/hardware-inventory.md` — equipment list (Zynthian, Joué, etc.)
-- `Cursor Docs/inventories/software-inventory.md` — notation / production apps (**Guitar Pro 8**)
+- `Cursor Docs/inventories/software-inventory.md` — notation / production apps (**Guitar Pro 8**); license keys only in **`.secrets/license-keys.md`** (gitignored)
 - `Cursor Docs/context/guitar-pro-midi-context.md` — TAB + score + **GM drums** + MIDI export conventions
 - `FS-Plugin-List/` — plugin inventory workbook and cleanup strategy

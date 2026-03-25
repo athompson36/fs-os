@@ -18,3 +18,6 @@ mirage-backup/
 
 # OS metadata
 .DS_Store
+
+# Local secrets — do not index
+.secrets/

@@ -25,7 +25,7 @@ Every manifest or inventory must include these fields where applicable:
 - Inventory files live in `Cursor Docs/inventories/` (or `docs/inventories/` after restructure)
 - **`projects-index.md`** — row-per-project index for repo-root **`Projects/`** creative contexts; keep in sync when folders are added or removed.
 - **`hardware-inventory.md`** — row-per-item equipment (Zynthian, Joué, etc.); update serials, location, and connection notes when gear moves.
-- **`software-inventory.md`** — notation/production apps (**Guitar Pro 8**, etc.); update version and license fields when upgrades occur.
+- **`software-inventory.md`** — notation/production apps (**Guitar Pro 8**, etc.); update version and license fields when upgrades occur. **Never** paste license keys into tracked files — use **`.secrets/license-keys.md`** (see `Cursor Docs/inventories/license-keys-storage.md`).
 - One manifest per asset domain (not one per file)
 
 ## Plugin Inventory Rules
