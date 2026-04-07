@@ -33,8 +33,14 @@ globs:
 - For live patches: prioritize reliability and level consistency over novelty.
 - For studio patches: include alternate experimental branch ideas alongside the primary chain.
 
-## Zynthian + Joué Play
+## MIDI routing (studio-wide)
+- **Master reference:** `Cursor Docs/context/midi-device-layout.md` — contains the studio-wide channel scheme, physical topology diagram, per-device configs, and DAW routing tables. Always check this before suggesting channel assignments.
+- USB MIDI devices are port-isolated; DIN connections (BSP→Zynthian, Quantum→HeadRush, UM-1↔VFX-SD) share physical buses — channels matter.
+- GM drums on ch **10**; HeadRush PC/CC on ch **15**; avoid placing melodic data on those channels.
+
+## Zynthian + Joué Play + Beatstep Pro
 - Ground routing in `Cursor Docs/context/zynthian-context.md` and `Cursor Docs/context/joue-play-context.md`; MIDI channel plan in `Cursor Docs/workflows/zynthian-joue-midi-setup.md`.
+- Joué overlays on ch **4–8**; BSP sequences on ch **11–13** (to Zynthian via DIN).
 - Remember: **one physical Joué overlay** on the board at a time unless another controller is added.
 - Prefer **classic channel-per-chain** maps for multitimbral Zynthian unless MPE is explicitly required; call out CC74/Y-axis clashes with synth engines.
 
