@@ -26,3 +26,9 @@ mirage-backup/
 
 # Local secrets (license keys, etc.) — never commit
 .secrets/
+
+# Dashboard runtime (venv, cache)
+dashboard/.venv/
+dashboard/__pycache__/
+**/__pycache__/
+*.pyc

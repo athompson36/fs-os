@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flyover Studio OS</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- ─── SIDEBAR ─── -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">&#9650;</div>
+      <div class="brand-text">
+        <span class="brand-name">FLYOVER</span>
+        <span class="brand-sub">STUDIO OS</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <button class="nav-btn active" data-section="overview">
+        <span class="nav-icon">&#9632;</span> Overview
+      </button>
+      <button class="nav-btn" data-section="equipment">
+        <span class="nav-icon">&#9881;</span> Equipment
+      </button>
+      <button class="nav-btn" data-section="midi">
+        <span class="nav-icon">&#9835;</span> MIDI
+      </button>
+      <button class="nav-btn" data-section="projects">
+        <span class="nav-icon">&#9836;</span> Projects
+      </button>
+      <button class="nav-btn" data-section="documents">
+        <span class="nav-icon">&#9776;</span> Documents
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <button id="btn-settings" class="nav-btn nav-btn-sm" title="Settings">
+        <span class="nav-icon">&#9881;</span> Settings
+      </button>
+      <button id="btn-chat" class="nav-btn nav-btn-sm nav-btn-accent" title="Studio Assistant">
+        <span class="nav-icon">&#9993;</span> Assistant
+      </button>
+    </div>
+  </nav>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="section active">
+      <div class="section-header">
+        <h1>Dashboard</h1>
+        <span class="section-subtitle">Flyover Studio OS</span>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-value">{{ stats.equipment }}</span>
+          <span class="stat-label">Equipment</span>
+          <span class="stat-detail">{{ stats.active_hw }} active</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{{ stats.songs }}</span>
+          <span class="stat-label">Songs</span>
+          <span class="stat-detail">{{ stats.artists }} artist{{ 's' if stats.artists != 1 }}</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{{ stats.documents }}</span>
+          <span class="stat-label">Documents</span>
+          <span class="stat-detail">across {{ documents|length }} categories</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{{ stats.midi_channels }}</span>
+          <span class="stat-label">MIDI Ch</span>
+          <span class="stat-detail">assigned</span>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <!-- Active Projects -->
+        <div class="card card-lg">
+          <h3 class="card-title">Active Projects</h3>
+          {% for project in projects %}
+          <div class="project-row">
+            <strong class="artist-name">{{ project.artist }}</strong>
+            <div class="song-tags">
+              {% for song in project.songs %}
+              <span class="tag" onclick="navigateTo('projects')">{{ song.name }}</span>
+              {% endfor %}
+              {% if not project.songs %}
+              <span class="tag tag-muted">No songs yet</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Quick Links -->
+        <div class="card">
+          <h3 class="card-title">Quick Links</h3>
+          <ul class="quick-links">
+            <li><a href="#" onclick="viewDoc('Cursor Docs/context/midi-device-layout.md'); return false;">MIDI Device Layout</a></li>
+            <li><a href="#" onclick="viewDoc('Cursor Docs/inventories/hardware-inventory.md'); return false;">Hardware Inventory</a></li>
+            <li><a href="#" onclick="viewDoc('Cursor Docs/inventories/software-inventory.md'); return false;">Software Inventory</a></li>
+            <li><a href="#" onclick="viewDoc('Cursor Docs/workflows/zynthian-joue-midi-setup.md'); return false;">Zynthian + Joue Setup</a></li>
+            <li><a href="#" onclick="viewDoc('Cursor Docs/workflows/guitar-pro-8-midi-export.md'); return false;">Guitar Pro MIDI Export</a></li>
+            <li><a href="#" onclick="viewDoc('Cursor Docs/context/plugin-ecosystem.md'); return false;">Plugin Ecosystem</a></li>
+          </ul>
+        </div>
+
+        <!-- MIDI Overview -->
+        <div class="card">
+          <h3 class="card-title">MIDI Routing</h3>
+          <div class="midi-mini">
+            {% for ch in midi_channels[:8] %}
+            <div class="midi-mini-row">
+              <span class="midi-ch">{{ ch.channel }}</span>
+              <span class="midi-assign">{{ ch.assignment }}</span>
+            </div>
+            {% endfor %}
+            {% if midi_channels|length > 8 %}
+            <a href="#" class="see-more" onclick="navigateTo('midi'); return false;">See all {{ midi_channels|length }} channels &rarr;</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Operating Modes -->
+        <div class="card">
+          <h3 class="card-title">Operating Modes</h3>
+          <div class="modes-grid">
+            <div class="mode-pill">Librarian</div>
+            <div class="mode-pill">Studio Tech</div>
+            <div class="mode-pill">Sound Design</div>
+            <div class="mode-pill">Songwriting</div>
+            <div class="mode-pill">Session Prep</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EQUIPMENT -->
+    <section id="equipment" class="section">
+      <div class="section-header">
+        <h1>Equipment</h1>
+        <input type="text" id="equipment-search" class="search-input" placeholder="Filter equipment...">
+      </div>
+      <div class="equipment-grid">
+        {% for item in equipment %}
+        <div class="equipment-card" data-search="{{ item.get('Manufacturer', '') }} {{ item.get('Model / item', '') }} {{ item.get('Category', '') }} {{ item.get('Role', '') }}">
+          <div class="eq-status {{ 'active' if 'Active' in item.get('Status', '') else 'inactive' }}"></div>
+          <div class="eq-id">{{ item.get('ID', '') }}</div>
+          <h4 class="eq-model">{{ item.get('Model / item', '?') }}</h4>
+          <p class="eq-mfr">{{ item.get('Manufacturer', '') }}</p>
+          <p class="eq-cat">{{ item.get('Category', '') }}</p>
+          <p class="eq-role">{{ item.get('Role', '') | truncate(100) }}</p>
+          <p class="eq-conn">{{ item.get('Connection / notes', '') | truncate(120) }}</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if software %}
+      <h2 class="subsection-title">Software</h2>
+      <div class="equipment-grid">
+        {% for item in software %}
+        <div class="equipment-card">
+          <div class="eq-status active"></div>
+          <div class="eq-id">{{ item.get('ID', '') }}</div>
+          <h4 class="eq-model">{{ item.get('Product', item.get('Model / item', '?')) }}</h4>
+          <p class="eq-mfr">{{ item.get('Vendor', item.get('Manufacturer', '')) }}</p>
+          <p class="eq-role">{{ item.get('Role', item.get('Purpose', '')) }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- MIDI -->
+    <section id="midi" class="section">
+      <div class="section-header">
+        <h1>MIDI Channel Map</h1>
+        <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/context/midi-device-layout.md'); return false;">Full Layout Doc &rarr;</a>
+      </div>
+
+      <div class="midi-topology">
+        <pre class="topology-diagram">
+┌──────────────────────────────────────────────────────────────────┐
+│                        COMPUTER (USB)                            │
+│  ┌─────────────┐  ┌──────────┐  ┌─────────┐  ┌──────────────┐  │
+│  │Maschine Stud│  │Poly D    │  │MicroFrk │  │Plinky        │  │
+│  └──────┬──────┘  └────┬─────┘  └────┬────┘  └──────┬───────┘  │
+│         │USB           │USB          │USB            │USB        │
+│  ┌──────┴──────┐  ┌────┴─────┐  ┌────┴────┐  ┌──────┴───────┐  │
+│  │FaderPort 16 │  │Joue Play │  │BeatStep │  │Roland UM-1   │  │
+│  │(HUI/MCU)    │  │(Pro)     │  │Pro      │  │  ↕ DIN       │  │
+│  └─────────────┘  └──────────┘  └────┬────┘  └──────┬───────┘  │
+│                                      │DIN OUT       │DIN       │
+└──────────────────────────────────────┼──────────────┼───────────┘
+                                       │              │
+                               ┌───────▼──────┐  ┌───▼──────────┐
+                               │ Zynthian V4  │  │ Ensoniq      │
+                               │ (MIDI IN)    │  │ VFX-SD       │
+                               └──────────────┘  └──────────────┘
+
+         PreSonus Quantum
+              │ MIDI OUT (DIN)
+              ▼
+         HeadRush Core
+              (MIDI IN)</pre>
+      </div>
+
+      <table class="channel-table">
+        <thead>
+          <tr>
+            <th>Ch</th>
+            <th>Assignment</th>
+            <th>Port / Bus</th>
+            <th>Rationale</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ch in midi_channels %}
+          <tr>
+            <td class="ch-num">{{ ch.channel }}</td>
+            <td class="ch-assign">{{ ch.assignment }}</td>
+            <td class="ch-context">{{ ch.context }}</td>
+            <td class="ch-rationale">{{ ch.rationale }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section">
+      <div class="section-header">
+        <h1>Projects</h1>
+      </div>
+      <div class="projects-grid">
+        {% for project in projects %}
+        <div class="project-card">
+          <h3 class="project-artist">{{ project.artist }}</h3>
+          {% if project.has_context %}
+          <a href="#" class="project-ctx-link" onclick="viewDoc('{{ project.path }}/' + '{{ project.artist }}_cursor_context.md'.replace(' ', '_') ); return false;">Artist Context</a>
+          {% endif %}
+          {% for song in project.songs %}
+          <div class="song-row">
+            <span class="song-name">{{ song.name }}</span>
+            <div class="song-badges">
+              {% if song.has_context %}<span class="badge">Context</span>{% endif %}
+              {% if song.has_scratch %}<span class="badge badge-accent">Scratch</span>{% endif %}
+            </div>
+            <div class="song-actions">
+              {% if song.has_context %}
+              <a href="#" onclick="viewDoc('{{ song.path }}/{{ song.name | replace(' ', '_') }}_musical_context.md'.replace(' ', '_') ); return false;" class="action-link">View Context</a>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+          {% if not project.songs %}
+          <p class="empty-note">No songs tracked yet.</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- DOCUMENTS -->
+    <section id="documents" class="section">
+      <div class="section-header">
+        <h1>Documents</h1>
+        <input type="text" id="doc-search" class="search-input" placeholder="Search documents...">
+      </div>
+      {% for category, docs in documents.items() %}
+      <div class="doc-category">
+        <h3 class="cat-title">{{ category | replace('_', ' ') | title }}</h3>
+        <div class="doc-list">
+          {% for doc in docs %}
+          <a href="#" class="doc-item" onclick="viewDoc('{{ doc.path }}'); return false;" data-search="{{ doc.name }} {{ doc.filename }}">
+            <span class="doc-icon">&#128196;</span>
+            <div class="doc-info">
+              <span class="doc-name">{{ doc.name }}</span>
+              <span class="doc-path">{{ doc.filename }}</span>
+            </div>
+            <span class="doc-date">{{ doc.modified }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+
+  </main>
+
+  <!-- ─── DOCUMENT VIEWER (overlay) ─── -->
+  <div id="doc-viewer" class="viewer hidden">
+    <div class="viewer-chrome">
+      <span id="viewer-title" class="viewer-title"></span>
+      <button class="viewer-close" onclick="closeViewer()">&times;</button>
+    </div>
+    <div id="viewer-content" class="viewer-body markdown-body"></div>
+  </div>
+
+  <!-- ─── CHAT PANEL ─── -->
+  <aside id="chat-panel" class="chat-panel hidden">
+    <div class="chat-chrome">
+      <h3>Studio Assistant</h3>
+      <button class="chat-close" onclick="toggleChat()">&times;</button>
+    </div>
+    <div id="chat-messages" class="chat-messages">
+      <div class="chat-system">
+        <p>I have full context on your studio: equipment, MIDI routing, projects, workflows, and documentation. Ask me anything.</p>
+      </div>
+    </div>
+    <form id="chat-form" class="chat-input-wrap" onsubmit="return false;">
+      <input type="text" id="chat-input" placeholder="Ask about your studio..." autocomplete="off">
+      <button type="submit" id="chat-send">Send</button>
+    </form>
+  </aside>
+
+  <!-- ─── SETTINGS MODAL ─── -->
+  <div id="settings-overlay" class="modal-overlay hidden" onclick="closeSettings()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3>Settings</h3>
+
+      <label class="field-label">LLM Provider</label>
+      <select id="llm-provider">
+        <option value="openai">OpenAI (GPT-4o)</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+      </select>
+
+      <label class="field-label">API Key</label>
+      <input type="password" id="api-key-input" placeholder="sk-...">
+      <p class="field-hint">Stored in your browser only. Never sent anywhere except the provider you selected.</p>
+
+      <div class="modal-actions">
+        <button onclick="saveSettings()" class="btn-primary">Save</button>
+        <button onclick="closeSettings()" class="btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

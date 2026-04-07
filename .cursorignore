@@ -21,3 +21,7 @@ mirage-backup/
 
 # Local secrets — do not index
 .secrets/
+
+# Dashboard runtime
+dashboard/.venv/
+dashboard/__pycache__/
