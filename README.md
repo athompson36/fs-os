@@ -25,6 +25,7 @@ Everything funnels through a few ideas:
 | **Safety** | Clear rules for **immutable** archives (Ensoniq disks, preset UF2s, PDFs, keys in `.secrets/`) and for proposing reorganizations with rollback in mind. |
 | **Agent rules** | **`Cursor Docs/context/rules.md`** plus modular rules under **`Cursor Docs/context/rules/`**; agents are instructed to **follow** them and **not change** them without your explicit approval. |
 | **Dashboard** | Optional local **Flyover Studio OS Dashboard** (`dashboard/`)—a browser UI for stats, equipment, MIDI map, project links, document viewing, and an assistant fed from the same context (API key in the browser only). |
+| **DAW templates** | **`tools/daw-rig-generator/`** — pick **`HW-xxx`** gear in YAML → Markdown checklists + optional named-track MIDI file for **Studio One** and **Logic Pro** (you save the template inside the DAW). See `Cursor Docs/workflows/daw-template-from-inventory.md`. |
 
 ## Repository layout (short)
 

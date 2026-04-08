@@ -45,6 +45,7 @@ The source archive contains these major content areas:
 3. Keep `Cursor Docs/context/` (or `docs/context/` after restructure) committed so Cursor always has stable studio memory — including **`context/rules.md`** and **`context/rules/`**.
 4. Treat `Cursor Docs/inventories/` as the canonical place for generated manifests and inventories (including **`projects-index.md`**).
 5. Use the workflow templates before asking Cursor to generate new documentation or reorganize assets.
+6. **DAW templates (Studio One / Logic):** `Cursor Docs/workflows/daw-template-from-inventory.md` and `tools/daw-rig-generator/`.
 
 ## Recommended next project folders
 

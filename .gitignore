@@ -30,5 +30,6 @@ mirage-backup/
 # Dashboard runtime (venv, cache)
 dashboard/.venv/
 dashboard/__pycache__/
+tools/daw-rig-generator/.venv/
 **/__pycache__/
 *.pyc

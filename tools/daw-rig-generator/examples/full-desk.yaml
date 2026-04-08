@@ -1,0 +1,33 @@
+# Example rig — full Flyover desk (edit include_ids to match session)
+rig_name: Flyover Full Desk
+description: >
+  USB synths, BSP/Zynthian path, VFX-SD, HeadRush via Quantum, Maschine + FaderPort.
+  After generating, follow the Studio One / Logic markdown checklists, then
+  File → Save As Template in your DAW.
+
+include_ids:
+  - HW-009   # Maschine Studio
+  - HW-010   # FaderPort 16
+  - HW-011   # Poly D
+  - HW-012   # Beatstep Pro
+  - HW-013   # MicroFreak
+  - HW-014   # UM-1 (pair with VFX)
+  - HW-015   # Quantum
+  - HW-016   # HeadRush Core
+  - HW-017   # VFX-SD
+  - HW-018   # Plinky
+  - HW-001   # Zynthian
+  - HW-002   # Joué Play (add HW-004–HW-008 in inventory only if you want overlays listed; merged into Joué for MIDI tracks)
+
+# include_plinky: true   # optional legacy flag if HW-018 omitted
+
+layout_notes: |
+  - Patch audio returns from Poly D, MicroFreak, Plinky, VFX-SD, HeadRush, Zynthian to labeled Quantum inputs.
+  - GM drum workflow: reserve ch 10 when importing Guitar Pro MIDI (see midi-device-layout.md).
+
+extra_midi_tracks: []
+# Example extra_midi_tracks entry:
+#   - name: "GM Drums (import)"
+#     channel: 10
+#     port_hint: "Any"
+#     notes: "For GP / Maschine exports"

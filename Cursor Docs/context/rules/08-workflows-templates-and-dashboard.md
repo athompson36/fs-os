@@ -8,6 +8,7 @@
 | Studio project intake | `Cursor Docs/workflows/studio-project-intake.md` | New folder under `Projects/` |
 | Guitar Pro → MIDI | `Cursor Docs/workflows/guitar-pro-8-midi-export.md` | Exporting `.mid` from GP8 |
 | Zynthian + Joué MIDI | `Cursor Docs/workflows/zynthian-joue-midi-setup.md` | Per-chain MIDI for overlays + BSP |
+| DAW templates (S1 / Logic) | `Cursor Docs/workflows/daw-template-from-inventory.md` | Rig YAML → setup markdown + optional MIDI skeleton → save template in DAW |
 
 ## Templates (reuse, don’t reinvent)
 
@@ -17,6 +18,12 @@
 | Song map | `Cursor Docs/templates/song-map-template.md` |
 | Plinky patch notes | `Cursor Docs/templates/plinky-patch-note-template.md` |
 | Instrument scratch pads | `Cursor Docs/templates/project-instrument-scratch-pads.md` |
+
+## DAW rig generator (`tools/daw-rig-generator/`)
+
+- **Purpose:** Select **`HW-xxx`** IDs from `hardware-inventory.md` → generate **Studio One** and **Logic Pro** **setup Markdown** plus optional **`-tracks.mid`** (named empty tracks).
+- **Does not** write proprietary `.songtemplate` / Logic bundle files; final **Save as Template** happens in the DAW.
+- **Profiles / channels** live in `tools/daw-rig-generator/hw_profiles.py` and must stay aligned with `midi-device-layout.md`.
 
 ## Flyover Studio OS Dashboard (`dashboard/`)
 

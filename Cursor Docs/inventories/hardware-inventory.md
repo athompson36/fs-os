@@ -21,6 +21,7 @@ Single-row-per-item inventory. Update when gear is added, sold, or re-racked. Us
 | HW-015 | PreSonus | **Quantum** (audio interface) | Audio interface / MIDI | Primary studio interface; DIN MIDI out to HeadRush Core | Rack | TBD | USB-C/TB to computer (audio); DIN MIDI out → **HeadRush Core** ch 15 | Active |
 | HW-016 | HeadRush | **Core** | Amp/FX modeler | Guitar/bass amp & FX processor; receives PC/CC via MIDI | TBD | TBD | DIN MIDI in from **Quantum**; ch **15** for PC/CC; audio out to interface | Active |
 | HW-017 | Ensoniq | **VFX-SD** | Synth workstation | 61-key multitimbral synth; bidirectional MIDI via UM-1 | TBD | TBD | DIN MIDI via **Roland UM-1**; primary ch **9**; see MIDI layout | Active |
+| HW-018 | Plinky | **Plinky** | Touch synthesizer | Wavetable / granular touch instrument; USB MIDI | TBD | TBD | USB to computer; MIDI ch **3**; see `Cursor Docs/context/plinky-context.md` | Active |
 
 ## Related documentation
 

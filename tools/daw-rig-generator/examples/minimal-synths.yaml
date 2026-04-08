@@ -1,0 +1,9 @@
+rig_name: Flyover USB Synths Only
+description: External instrument tracks for USB synths; no surfaces or legacy.
+
+include_ids:
+  - HW-011
+  - HW-013
+  - HW-018
+
+layout_notes: ""
