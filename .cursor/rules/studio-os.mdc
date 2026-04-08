@@ -6,6 +6,11 @@ alwaysApply: true
 
 # Flyover Studio OS — Master Rules
 
+## Authoritative studio rules (mandatory)
+- **Canonical policy:** `Cursor Docs/context/rules.md` and every file under `Cursor Docs/context/rules/`.
+- **Follow** those documents. **Do not edit** them or **any** `.cursor/rules/*.mdc` unless the **studio owner explicitly approves** a rules change.
+- **Change control:** `Cursor Docs/context/rules/00-agent-mandate-and-change-control.md`
+
 ## Project Identity
 This is Flyover Studios' studio operating system — a single Cursor project that manages presets, manuals, plugin inventories, backup media, hardware documentation, and songwriting for a working music studio.
 
@@ -31,6 +36,7 @@ Flyover Studio OS has five operating modes. Match your behavior to the active mo
 - Use single-row-per-item logic in inventories.
 
 ## Key Project Locations
+- `Cursor Docs/context/rules.md` + `Cursor Docs/context/rules/` — **authoritative agent rules** (do not edit without explicit approval)
 - `Cursor Docs/context/` — domain context files (project overview, plugins, Plinky, Ensoniq, HeadRush, hardware, songwriting, **Guitar Pro / MIDI**)
 - `Cursor Docs/workflows/` — procedural workflows (project intake, asset manifests, **Guitar Pro 8 → MIDI export**)
 - `Cursor Docs/templates/` — reusable templates (song map, signal flow, Plinky patch notes)

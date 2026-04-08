@@ -44,3 +44,7 @@ Songwriting and production context for specific artists/releases lives under **`
 - every generated document should serve an operational purpose
 - prefer manifests, inventories, and reusable templates over one-off notes
 - document assumptions explicitly when information is incomplete
+
+## Authoritative rules for AI agents
+
+All binding policy for Cursor and other agents lives in **`Cursor Docs/context/rules.md`** and **`Cursor Docs/context/rules/`**. Agents must follow those documents and must not change them without **explicit owner approval** (see `rules/00-agent-mandate-and-change-control.md`). The `.cursor/rules/*.mdc` files are routing summaries that must stay aligned with the canonical rules after any approved update.

@@ -64,7 +64,13 @@ def scan_documents():
         return result
     for md in sorted(docs_root.rglob('*.md')):
         rel = md.relative_to(PROJECT_ROOT)
-        category = rel.parts[1] if len(rel.parts) > 2 else 'root'
+        p = rel.parts
+        if len(p) >= 4 and p[0] == 'Cursor Docs' and p[1] == 'context' and p[2] == 'rules':
+            category = 'rules'
+        elif len(p) > 2:
+            category = p[1]
+        else:
+            category = 'root'
         result.setdefault(category, []).append({
             'name': md.stem.replace('-', ' ').replace('_', ' ').title(),
             'path': str(rel),
@@ -146,6 +152,20 @@ def get_midi_channels():
 def get_studio_context():
     """Build the full studio context string for the chatbot system prompt."""
     parts = []
+    ctx_root = PROJECT_ROOT / 'Cursor Docs' / 'context'
+    rules_idx = ctx_root / 'rules.md'
+    rules_dir = ctx_root / 'rules'
+    if rules_idx.is_file():
+        parts.append(
+            "=== STUDIO_RULES_INDEX: rules.md ===\n"
+            + rules_idx.read_text(encoding='utf-8', errors='replace')
+        )
+    if rules_dir.is_dir():
+        for f in sorted(rules_dir.glob('*.md')):
+            parts.append(
+                f"=== STUDIO_RULE: {f.name} ===\n"
+                + f.read_text(encoding='utf-8', errors='replace')
+            )
     for folder, label in [
         ('.cursor/rules', 'RULE'),
         ('Cursor Docs/context', 'CONTEXT'),
@@ -156,8 +176,26 @@ def get_studio_context():
         d = PROJECT_ROOT / folder
         if not d.is_dir():
             continue
-        for f in sorted(d.glob('*.md')) if label != 'RULE' else sorted(d.glob('*.mdc')):
-            parts.append(f"=== {label}: {f.stem} ===\n{f.read_text(encoding='utf-8', errors='replace')}")
+        if label == 'CONTEXT':
+            for f in sorted(d.glob('*.md')):
+                if f.name == 'rules.md':
+                    continue
+                parts.append(
+                    f"=== {label}: {f.stem} ===\n"
+                    + f.read_text(encoding='utf-8', errors='replace')
+                )
+        elif label == 'RULE':
+            for f in sorted(d.glob('*.mdc')):
+                parts.append(
+                    f"=== {label}: {f.stem} ===\n"
+                    + f.read_text(encoding='utf-8', errors='replace')
+                )
+        else:
+            for f in sorted(d.glob('*.md')):
+                parts.append(
+                    f"=== {label}: {f.stem} ===\n"
+                    + f.read_text(encoding='utf-8', errors='replace')
+                )
 
     proj_dir = PROJECT_ROOT / 'Projects'
     if proj_dir.is_dir():
@@ -241,6 +279,9 @@ def api_chat():
         "You are the Flyover Studio OS assistant — an expert AI that manages and advises on "
         "everything in a working music studio. You have complete knowledge of the studio's "
         "equipment, MIDI routing, projects, documentation, and workflows.\n\n"
+        "The context includes STUDIO_RULES and STUDIO_RULES_INDEX sections — these are "
+        "binding policy. Follow them. Never tell the user to change those rule files unless "
+        "they explicitly want to update policy; if they ask you to edit rules, confirm approval first.\n\n"
         "Answer questions accurately based on the studio context below. Be concise but thorough. "
         "When suggesting changes, be specific about which documents or settings to update.\n\n"
         "Studio operating modes: Librarian, Studio Tech, Sound Design, Songwriting, Session Prep.\n\n"

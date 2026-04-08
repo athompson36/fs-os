@@ -9,6 +9,10 @@ globs:
 
 # Librarian Rules
 
+## Authoritative studio rules (mandatory)
+- **Canonical policy:** `Cursor Docs/context/rules.md` and `Cursor Docs/context/rules/` (especially **`03-librarian-inventories-and-plugins.md`**).
+- **Do not edit** those rule files or `.cursor/rules/*.mdc` unless the **studio owner explicitly approves** a rules change — see `Cursor Docs/context/rules/00-agent-mandate-and-change-control.md`.
+
 ## Manifest & Inventory Standards
 Every manifest or inventory must include these fields where applicable:
 - Asset group name

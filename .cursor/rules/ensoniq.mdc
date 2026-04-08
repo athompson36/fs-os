@@ -9,6 +9,10 @@ globs:
 
 # Ensoniq Rules
 
+## Authoritative studio rules (mandatory)
+- **Canonical policy:** `Cursor Docs/context/rules.md` and `Cursor Docs/context/rules/` (especially **`07-ensoniq-archival-media.md`**).
+- **Do not edit** those rule files or `.cursor/rules/*.mdc` unless the **studio owner explicitly approves** a rules change — see `Cursor Docs/context/rules/00-agent-mandate-and-change-control.md`.
+
 ## Immutable Media Policy
 - IMG, HFE, CFG, and backup ZIP files are **immutable source media**. Never modify originals directly.
 - Any rename, reindex, or folder cleanup must happen through manifests and mirrored working copies.

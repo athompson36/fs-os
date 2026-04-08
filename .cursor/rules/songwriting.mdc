@@ -13,6 +13,10 @@ globs:
 
 # Songwriting Rules
 
+## Authoritative studio rules (mandatory)
+- **Canonical policy:** `Cursor Docs/context/rules.md` and `Cursor Docs/context/rules/` (especially **`06-songwriting-projects-and-notation.md`**).
+- **Do not edit** those rule files or `.cursor/rules/*.mdc` unless the **studio owner explicitly approves** a rules change — see `Cursor Docs/context/rules/00-agent-mandate-and-change-control.md`.
+
 ## Voice Preservation
 - Preserve the user's tone, imagery, and emotional intent. Do not sand off uniqueness or flatten idiosyncrasy into generic phrasing.
 - Distinguish between drafting help (exploratory, loose, many options) and final lyric writing (precise, committed, polished).

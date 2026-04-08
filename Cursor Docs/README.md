@@ -32,11 +32,17 @@ The source archive contains these major content areas:
 - Plinky wavetable folders currently visible: Wavetable_01_Original_Miunau, Wavetable_02_Additive_Harmonics, Wavetable_03_FM_Harmonics, Wavetable_04_FM_Overtones, Wavetable_05_FM_Complex, Wavetable_06_Additive_Drawbar, Wavetable_07_Additive_Complex, Wavetable_08_Phase_Vowels, Wavetable_09_Wavefolder_Meska, Wavetable_10_VacuumTube_Meska, Wavetable_11_Spectral_Triangle_Meska.
 - Ensoniq section includes VFX-SD service/manual/MIDI docs and Mirage backup media.
 
+## Authoritative agent rules
+
+- **Entry point:** `Cursor Docs/context/rules.md`
+- **Modules:** `Cursor Docs/context/rules/*.md` (mandate, safety, modes, librarian, MIDI, sound design, songwriting, Ensoniq, workflows/dashboard, secrets)
+- AI agents **must follow** these files. They **must not edit** them (or `.cursor/rules/*.mdc`) **unless you explicitly approve** a rules update. See `Cursor Docs/context/rules/00-agent-mandate-and-change-control.md`.
+
 ## How to use this pack in Cursor
 
 1. Drop this pack into the root of your Cursor project.
 2. Merge `.cursor/rules/` into your project rules folder.
-3. Keep `Cursor Docs/context/` (or `docs/context/` after restructure) committed so Cursor always has stable studio memory.
+3. Keep `Cursor Docs/context/` (or `docs/context/` after restructure) committed so Cursor always has stable studio memory — including **`context/rules.md`** and **`context/rules/`**.
 4. Treat `Cursor Docs/inventories/` as the canonical place for generated manifests and inventories (including **`projects-index.md`**).
 5. Use the workflow templates before asking Cursor to generate new documentation or reorganize assets.
 

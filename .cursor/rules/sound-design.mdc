@@ -15,6 +15,10 @@ globs:
 
 # Sound Design Rules
 
+## Authoritative studio rules (mandatory)
+- **Canonical policy:** `Cursor Docs/context/rules.md` and `Cursor Docs/context/rules/` (especially **`05-sound-design.md`**).
+- **Do not edit** those rule files or `.cursor/rules/*.mdc` unless the **studio owner explicitly approves** a rules change — see `Cursor Docs/context/rules/00-agent-mandate-and-change-control.md`.
+
 ## General Principles
 - Always return both a **sonic concept description** (what it should sound like, what it evokes) and **practical performance notes** (macro assignments, sweet spots, gain staging).
 - Ground suggestions in the actual studio ecosystem — reference installed plugins, available preset packs, and real hardware.
