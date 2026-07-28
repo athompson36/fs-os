@@ -40,6 +40,10 @@
 ## Active projects (text context)
 - **`Projects/ALLORE/`** — `ALLORE_cursor_context.md` (ALLORE vs Drew Spaceman lane, tempo/key, Maschine, bass/HeadRush).
 - **`Projects/Flyover States/`** — `flyover_states_drew_spaceman_cursor_context.md` (Flyover States / Drew Spaceman creative framework).
+- **`Projects/Brian Rydell/`** — `brian_rydell_cursor_context.md` (Afro Hop stems at 80/90/100 BPM; media local).
+- **`Projects/Empire Alive/`** — `empire_alive_cursor_context.md` (EA24 / EA25 sessions; media local).
+- **`Projects/Joe Eddie/`** — `joe_eddie_cursor_context.md` (Black Box / Music Box, 2026-04-18).
+- **`Projects/Turtle Stacks/`** — `turtle_stacks_cursor_context.md` (lore PDF + 2026-03-07 multitrack).
 
 Canonical index: **`Cursor Docs/inventories/projects-index.md`**.
 
