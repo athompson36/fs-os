@@ -4,8 +4,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from ..models.records import TrackRecord
+from ..models.records import TrackRecord, TempoPoint
 from .base import DJLibraryAdapter
+from .traktor_parser import TraktorCollectionParser, TraktorCollectionDiff, TraktorTrack
 
 
 class TraktorAdapter(DJLibraryAdapter):
@@ -31,18 +32,86 @@ class TraktorAdapter(DJLibraryAdapter):
     def parse_collection(self, path: Path) -> list[TrackRecord]:
         """Parse Traktor collection.nml and extract track records.
         
-        Phase 3 feature: XML parsing of Traktor collection format.
-        
         Args:
             path: Path to collection.nml
             
         Returns:
             List of TrackRecords with Traktor-specific metadata
         """
-        raise NotImplementedError(
-            "Traktor collection.nml parsing not yet implemented (Phase 3). "
-            "Requires XML parsing with preservation of cues, grids, comments, "
-            "ratings, play counts, and colored stripes."
+        parser = TraktorCollectionParser()
+        traktor_tracks = parser.parse(path)
+        
+        # Convert to TrackRecords
+        records = []
+        for tt in traktor_tracks:
+            record = self._traktor_to_record(tt)
+            records.append(record)
+        
+        return records
+    
+    def _traktor_to_record(self, tt: TraktorTrack) -> TrackRecord:
+        """Convert TraktorTrack to TrackRecord.
+        
+        Args:
+            tt: TraktorTrack
+            
+        Returns:
+            TrackRecord
+        """
+        # Extract tempo map from beat grid
+        tempo_map = []
+        if tt.beat_grid:
+            tempo_map.append(TempoPoint(
+                time_sec=tt.beat_grid.first_beat_pos,
+                bpm=tt.beat_grid.bpm,
+                confidence=tt.beat_grid.bpm_quality
+            ))
+        
+        # Build metadata dict with Traktor-specific fields
+        metadata = {
+            'title': tt.title,
+            'artist': tt.artist,
+            'album': tt.album,
+            'genre': tt.genre,
+            'label': tt.label,
+            'remix': tt.remix,
+            'comment': tt.comment,
+            'traktor_rating': tt.rating,
+            'traktor_rating_stars': tt.get_rating_stars(),
+            'traktor_play_count': tt.play_count,
+            'traktor_import_date': tt.import_date,
+            'traktor_last_played': tt.last_played,
+            'traktor_release_date': tt.release_date,
+            'traktor_color': tt.color,
+            'traktor_cues': [
+                {
+                    'name': cue.name,
+                    'type': cue.type,
+                    'start': cue.start,
+                    'length': cue.length,
+                    'hotcue': cue.hotcue,
+                    'color': cue.color
+                }
+                for cue in tt.cues
+            ],
+            'traktor_stripes': [
+                {
+                    'start': stripe.start,
+                    'length': stripe.length,
+                    'color': stripe.color
+                }
+                for stripe in tt.stripes
+            ]
+        }
+        
+        return TrackRecord(
+            path=tt.location,
+            size=tt.file_size,
+            modified=0.0,  # Not available from collection.nml
+            global_bpm=tt.beat_grid.bpm if tt.beat_grid else None,
+            key=tt.key,
+            tempo_map=tempo_map,
+            metadata=metadata
         )
     
     def export_collection(
@@ -75,19 +144,24 @@ class TraktorAdapter(DJLibraryAdapter):
     ) -> dict:
         """Compare two Traktor collection files.
         
-        Phase 3 feature: Collection diff viewer.
+        Args:
+            collection_a: Path to first collection.nml (baseline)
+            collection_b: Path to second collection.nml (comparison)
         
         Returns:
             Dict with:
             - added_tracks: Tracks in B but not in A
             - removed_tracks: Tracks in A but not in B
             - modified_tracks: Tracks present in both with changes
-            - metadata_changes: Cue/grid/comment/rating changes per track
+            - summary: Counts of changes
         """
-        raise NotImplementedError(
-            "Traktor collection diff not yet implemented (Phase 3). "
-            "Requires collection.nml parsing and comparison logic."
-        )
+        parser = TraktorCollectionParser()
+        differ = TraktorCollectionDiff()
+        
+        tracks_a = parser.parse(collection_a)
+        tracks_b = parser.parse(collection_b)
+        
+        return differ.diff(tracks_a, tracks_b)
     
     def extract_cues(self, track_xml: str) -> list[dict]:
         """Extract cue points from Traktor track XML.
