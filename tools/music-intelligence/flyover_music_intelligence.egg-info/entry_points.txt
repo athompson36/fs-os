@@ -1,0 +1,2 @@
+[console_scripts]
+flyover-music = flyover_music_intelligence.cli:main
