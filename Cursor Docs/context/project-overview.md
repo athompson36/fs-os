@@ -28,6 +28,11 @@ Build a single Cursor project that functions as the ultimate studio utility for 
 ### Notation and MIDI authoring
 - **Guitar Pro 8** — primary tool for guitar, bass, keys, and **GM-mapped** drum parts; MIDI export for all instruments (see `Cursor Docs/context/guitar-pro-midi-context.md`, `Cursor Docs/inventories/software-inventory.md`).
 
+### AI-Powered Systems
+- **Music Intelligence** — audio cataloging, BPM/key/vibe analysis, controller mapping, Traktor integration, duplicate detection (see `tools/music-intelligence/`)
+- **Artist Context System** — AI learning of artist sensibilities, preferences, and creative patterns (see `tools/artist-context/`, `Cursor Docs/context/artist-context-integration.md`)
+- **Voice & Audio Interaction** — real-time voice conversation, performance analysis, microphone/output capture, personalized feedback (see `tools/voice-audio-interaction/`, `Cursor Docs/context/voice-audio-interaction-context.md`)
+
 ### Active creative projects (Cursor context)
 Songwriting and production context for specific artists/releases lives under **`Projects/`** at the repo root. See **`Cursor Docs/inventories/projects-index.md`** for a row-per-project index and paths to each `*_cursor_context.md` file.
 

@@ -1,0 +1,18 @@
+{
+  "enabled": false,
+  "studio_name": "Flyover Studio",
+  "interface_name": "fsos0",
+  "listen_port": 51820,
+  "server_address": "10.44.0.1/24",
+  "subnet": "10.44.0.0/24",
+  "server_private_key": "",
+  "server_public_key": "",
+  "endpoint_host": "",
+  "api_port": 5050,
+  "dns": "",
+  "peers": [],
+  "invites": [],
+  "setup_complete": false,
+  "last_applied_at": null,
+  "notes": "VPN is off by default. Use Dashboard \u2192 Remote Access for easy setup."
+}

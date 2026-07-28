@@ -1,0 +1,25 @@
+# Voice & Audio Interaction System Requirements
+
+# Core audio capture
+sounddevice>=0.4.6
+soundfile>=0.12.1
+numpy>=1.24.0
+
+# Speech recognition
+SpeechRecognition>=3.10.0
+pyttsx3>=2.90
+
+# Optional engines
+# gtts>=2.4.0  # Google Text-to-Speech (online)
+# openai-whisper>=20230314  # Whisper STT (offline, high quality)
+
+# Audio analysis (optional but recommended)
+# librosa>=0.10.0  # Advanced audio analysis
+# scipy>=1.10.0  # Signal processing
+
+# Existing dependencies from other FS-OS modules
+# (if not already installed)
+# pathlib  # Built-in
+# dataclasses  # Built-in (Python 3.7+)
+# threading  # Built-in
+# queue  # Built-in
