@@ -1,0 +1,17 @@
+{
+  "name": "Flyover States S2 MK1 Transition Deck",
+  "controller": "Traktor Kontrol S2 MK1",
+  "traktor_version": "TBD",
+  "notes": "Logical mapping specification. Learn/import actual NI control IDs from a working S2 MK1 export before generating a TSI.",
+  "layers": [
+    {"name": "normal", "modifier": "M1=0"},
+    {"name": "transition", "modifier": "M1=1"}
+  ],
+  "bindings": [
+    {"control": "deck-b-sync", "gesture": "press", "command": "Modifier #1", "interaction": "toggle", "value": 1},
+    {"control": "deck-b-jog-top", "gesture": "touch", "command": "FX Unit 3 On + FX Unit 4 On", "interaction": "hold", "condition": "M1=1"},
+    {"control": "deck-b-jog", "gesture": "rotate", "command": "FX Unit 3 Knob 1 + FX Unit 4 Knob 1", "interaction": "relative", "condition": "M1=1", "sensitivity": 65, "acceleration": 20},
+    {"control": "deck-b-jog", "gesture": "shift+rotate", "command": "FX Unit 3 Dry/Wet + FX Unit 4 Dry/Wet", "interaction": "relative", "condition": "M1=1"},
+    {"control": "deck-b-jog-top", "gesture": "release", "command": "FX Unit 3 On + FX Unit 4 On", "interaction": "hold-release", "condition": "M1=1"}
+  ]
+}

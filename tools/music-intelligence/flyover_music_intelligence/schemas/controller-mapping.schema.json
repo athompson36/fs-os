@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flyover Traktor Controller Mapping",
+  "type": "object",
+  "required": ["name", "controller", "layers", "bindings"],
+  "properties": {
+    "name": {"type": "string"},
+    "controller": {"type": "string"},
+    "traktor_version": {"type": "string"},
+    "layers": {"type": "array", "items": {"type": "object", "required": ["name", "modifier"]}},
+    "bindings": {"type": "array", "items": {"type": "object", "required": ["control", "gesture", "command", "interaction"]}}
+  }
+}
