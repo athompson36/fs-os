@@ -1208,6 +1208,16 @@ body.chat-open .main { margin-right: var(--chat-w); }
 }
 .remote-details summary { cursor: pointer; color: var(--accent-2); }
 .remote-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.remote-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.55rem 0.2rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.remote-list-row:last-child { border-bottom: none; }
 .remote-peer-row {
   display: flex;
   align-items: center;

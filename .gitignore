@@ -31,6 +31,10 @@ mirage-backup/
 Cursor Docs/config/wireguard/
 # If remote-access.json gains live keys locally, prefer regenerating — default template stays tracked
 
+# Studio Service SQLite (local session ops DB)
+Cursor Docs/config/studio-service.db
+Cursor Docs/config/studio-service.db-*
+
 # Dashboard runtime (venv, cache)
 dashboard/.venv/
 dashboard/__pycache__/

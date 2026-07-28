@@ -27,6 +27,9 @@ function navigateTo(sectionId) {
   if (sectionId === 'remote' && typeof refreshRemoteStatus === 'function') {
     refreshRemoteStatus();
   }
+  if (sectionId === 'studio-ops' && typeof refreshStudioOps === 'function') {
+    refreshStudioOps();
+  }
 }
 
 document.querySelectorAll('.nav-btn[data-section]').forEach(btn => {
@@ -770,3 +773,187 @@ document.getElementById('btn-remote-invite')?.addEventListener('click', createCo
 document.getElementById('remote-vpn-enabled')?.addEventListener('change', remoteToggleEnabled);
 
 refreshRemoteStatus();
+
+// ---------------------------------------------------------------------------
+// Studio Ops (Service Department → studio)
+// ---------------------------------------------------------------------------
+
+let studioOpsData = null;
+
+async function refreshStudioOps() {
+  try {
+    const [statusResp, clientsResp, roomsResp] = await Promise.all([
+      fetch('/api/studio-service/status'),
+      fetch('/api/studio-service/list/clients'),
+      fetch('/api/studio-service/list/rooms'),
+    ]);
+    studioOpsData = await statusResp.json();
+    const clients = (await clientsResp.json()).rows || [];
+    const rooms = (await roomsResp.json()).rows || [];
+    renderStudioOps(studioOpsData, clients, rooms);
+  } catch (err) {
+    console.warn('studio ops refresh failed', err);
+  }
+}
+
+function renderStudioOps(data, clients, rooms) {
+  document.getElementById('so-clients').textContent = data.clients ?? '—';
+  document.getElementById('so-sessions').textContent = data.sessions_open ?? '—';
+  document.getElementById('so-quotes').textContent = data.quotes_draft ?? '—';
+  document.getElementById('so-invoices').textContent = data.invoices_open ?? '—';
+  document.getElementById('so-compliance').textContent = data.compliance_open ?? '—';
+
+  const clientSel = document.getElementById('so-session-client');
+  const roomSel = document.getElementById('so-session-room');
+  if (clientSel) {
+    const prev = clientSel.value;
+    clientSel.innerHTML = clients.length
+      ? clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('')
+      : '<option value="">Add a client first</option>';
+    if (prev) clientSel.value = prev;
+  }
+  if (roomSel) {
+    const prev = roomSel.value;
+    roomSel.innerHTML = '<option value="">— optional —</option>' +
+      rooms.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`).join('');
+    if (prev) roomSel.value = prev;
+  }
+
+  const sessEl = document.getElementById('so-sessions-list');
+  const sessions = data.recent_sessions || [];
+  if (!sessions.length) {
+    sessEl.innerHTML = '<p class="empty-note">No sessions yet.</p>';
+  } else {
+    sessEl.innerHTML = sessions.map(s => `
+      <div class="remote-list-row">
+        <div>
+          <strong>${escapeHtml(s.session_number || '')}</strong> ${escapeHtml(s.title)}
+          <span class="status-chip">${escapeHtml(s.status)}</span>
+        </div>
+        <div class="remote-actions" style="margin:0">
+          <button type="button" class="btn-ghost btn-sm" data-so-quote="${escapeHtml(s.id)}">Quote</button>
+          <button type="button" class="btn-ghost btn-sm" data-so-invoice="${escapeHtml(s.id)}">Invoice</button>
+        </div>
+      </div>`).join('');
+    sessEl.querySelectorAll('[data-so-quote]').forEach(btn => {
+      btn.addEventListener('click', () => studioOpsQuote(btn.dataset.soQuote));
+    });
+    sessEl.querySelectorAll('[data-so-invoice]').forEach(btn => {
+      btn.addEventListener('click', () => studioOpsInvoice(btn.dataset.soInvoice));
+    });
+  }
+
+  const apEl = document.getElementById('so-approvals-list');
+  const quotes = data.pending_quote_approvals || [];
+  const invoices = data.open_invoices || [];
+  const parts = [];
+  quotes.forEach(q => {
+    parts.push(`
+      <div class="remote-list-row">
+        <div>Quote <strong>${escapeHtml(q.quote_number)}</strong> · $${Number(q.total || 0).toFixed(2)}
+          <span class="status-chip">${escapeHtml(q.status)}</span></div>
+        <button type="button" class="btn-primary btn-sm" data-so-aq="${escapeHtml(q.id)}">Approve</button>
+      </div>`);
+  });
+  invoices.filter(i => i.status === 'draft').forEach(inv => {
+    parts.push(`
+      <div class="remote-list-row">
+        <div>Invoice <strong>${escapeHtml(inv.invoice_number)}</strong> · $${Number(inv.total || 0).toFixed(2)}
+          <span class="status-chip">${escapeHtml(inv.status)}</span></div>
+        <button type="button" class="btn-primary btn-sm" data-so-ai="${escapeHtml(inv.id)}">Approve</button>
+      </div>`);
+  });
+  apEl.innerHTML = parts.length ? parts.join('') : '<p class="empty-note">None pending.</p>';
+  apEl.querySelectorAll('[data-so-aq]').forEach(btn => {
+    btn.addEventListener('click', () => studioOpsApproveQuote(btn.dataset.soAq));
+  });
+  apEl.querySelectorAll('[data-so-ai]').forEach(btn => {
+    btn.addEventListener('click', () => studioOpsApproveInvoice(btn.dataset.soAi));
+  });
+
+  const cmpEl = document.getElementById('so-compliance-list');
+  const compliance = data.compliance_due || [];
+  cmpEl.innerHTML = compliance.length
+    ? compliance.map(c => `
+        <div class="remote-list-row">
+          <div>${escapeHtml(c.title)}
+            <span class="status-chip">${escapeHtml(c.category || '')}</span>
+            <span class="field-hint">due ${escapeHtml(c.due_at || 'TBD')}</span>
+          </div>
+        </div>`).join('')
+    : '<p class="empty-note">None open.</p>';
+}
+
+async function studioOpsAddClient() {
+  const name = document.getElementById('so-client-name').value.trim();
+  if (!name) { alert('Client name required'); return; }
+  const resp = await fetch('/api/studio-service/clients', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name,
+      email: document.getElementById('so-client-email').value.trim(),
+      phone: document.getElementById('so-client-phone').value.trim(),
+    }),
+  });
+  const data = await resp.json();
+  if (!data.ok) { alert(data.error || 'Failed'); return; }
+  document.getElementById('so-client-name').value = '';
+  document.getElementById('so-client-email').value = '';
+  document.getElementById('so-client-phone').value = '';
+  refreshStudioOps();
+}
+
+async function studioOpsAddSession() {
+  const client_id = document.getElementById('so-session-client').value;
+  const title = document.getElementById('so-session-title').value.trim();
+  if (!client_id || !title) { alert('Client and title required'); return; }
+  const room_id = document.getElementById('so-session-room').value || null;
+  const resp = await fetch('/api/studio-service/sessions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      client_id,
+      title,
+      session_type: document.getElementById('so-session-type').value,
+      room_id,
+    }),
+  });
+  const data = await resp.json();
+  if (!data.ok) { alert(data.error || 'Failed'); return; }
+  document.getElementById('so-session-title').value = '';
+  refreshStudioOps();
+}
+
+async function studioOpsQuote(sessionId) {
+  const resp = await fetch(`/api/studio-service/sessions/${sessionId}/quote`, { method: 'POST' });
+  const data = await resp.json();
+  if (!data.ok) { alert(data.error || 'Quote failed'); return; }
+  refreshStudioOps();
+}
+
+async function studioOpsInvoice(sessionId) {
+  const resp = await fetch(`/api/studio-service/sessions/${sessionId}/invoice`, { method: 'POST' });
+  const data = await resp.json();
+  if (!data.ok) { alert(data.error || 'Invoice failed'); return; }
+  refreshStudioOps();
+}
+
+async function studioOpsApproveQuote(id) {
+  const resp = await fetch(`/api/studio-service/quotes/${id}/approve`, { method: 'POST' });
+  const data = await resp.json();
+  if (!data.ok) { alert(data.error || 'Approve failed'); return; }
+  refreshStudioOps();
+}
+
+async function studioOpsApproveInvoice(id) {
+  const resp = await fetch(`/api/studio-service/invoices/${id}/approve`, { method: 'POST' });
+  const data = await resp.json();
+  if (!data.ok) { alert(data.error || 'Approve failed'); return; }
+  refreshStudioOps();
+}
+
+document.getElementById('btn-so-client')?.addEventListener('click', studioOpsAddClient);
+document.getElementById('btn-so-session')?.addEventListener('click', studioOpsAddSession);
+
+refreshStudioOps();

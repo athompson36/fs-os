@@ -256,6 +256,23 @@
       "source_roadmap": "Cursor Docs/workflows/remote-access-vpn.md",
       "tech": "Python + WireGuard · Dashboard",
       "key_gaps": ["Companion phone app not built yet", "Privileged wg-quick apply is manual", "Handshake status UI TBD"]
+    },
+    {
+      "id": "studio-service",
+      "name": "studio-service",
+      "display_name": "Studio Service (Ops)",
+      "category": "FS-OS Core",
+      "maturity": "early",
+      "code_completion": 60,
+      "docs_completion": 85,
+      "integration": 70,
+      "docs_status": "current",
+      "context_status": "current",
+      "test_status": "present",
+      "roadmap": "Cursor Docs/roadmaps/modules/studio-service.md",
+      "source_roadmap": "Cursor Docs/workflows/studio-service-ops.md",
+      "tech": "Python + SQLite · Dashboard",
+      "key_gaps": ["PO / vendor payouts UI", "Room calendar conflicts", "Client portal via companion", "Projects/ session linking"]
     }
   ]
 }

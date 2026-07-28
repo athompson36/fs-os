@@ -14,6 +14,7 @@ Live view: Dashboard → **Modules** · Data: `Cursor Docs/inventories/module-st
 - [x] Rewrite master external-projects integration roadmap
 - [x] Live conversation OFF by default + activation settings (PTT / MIDI / DMX learn)
 - [x] Built-in WireGuard VPN option + companion QR / invite (Remote page)
+- [x] Studio Service module (Service Department → studio ops) + Studio Ops dashboard
 - [ ] Doc hygiene: AmbiIRverb CURRENT_STATE, fs-dmx-pro progress, gateway CONTEXT, fs-sampler README
 - [ ] fs-cos-vis OSC/HTTP bridge skeleton in FS-OS
 - [ ] Companion phone app (scan QR / open fsos:// invite)
@@ -27,6 +28,8 @@ Live view: Dashboard → **Modules** · Data: `Cursor Docs/inventories/module-st
 - [ ] Artist Context questionnaire UI on dashboard
 - [ ] Optional privileged `wg-quick` apply from dashboard
 - [ ] VPN peer handshake / last-seen from `wg show`
+- [ ] Studio Service: POs, calendar conflicts, CSV/PDF export
+- [ ] Link Studio Service sessions ↔ `Projects/` contexts
 
 ## P2 — Medium
 

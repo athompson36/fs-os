@@ -577,6 +577,202 @@ def api_remote_apply_hint():
 
 
 # ---------------------------------------------------------------------------
+# Studio Service — session ops (adapted from service-department)
+# ---------------------------------------------------------------------------
+
+_studio_service = None
+
+
+def get_studio_service():
+    global _studio_service
+    if _studio_service is not None:
+        return _studio_service
+    import sys
+    tools_path = PROJECT_ROOT / 'tools' / 'studio-service'
+    if str(tools_path) not in sys.path:
+        sys.path.insert(0, str(tools_path))
+    from studio_service import StudioServiceManager
+    _studio_service = StudioServiceManager()
+    return _studio_service
+
+
+@app.route('/api/studio-service/status')
+def api_studio_service_status():
+    return jsonify(get_studio_service().dashboard())
+
+
+@app.route('/api/studio-service/list/<table>')
+def api_studio_service_list(table):
+    try:
+        limit = int(request.args.get('limit', 100))
+        return jsonify({'ok': True, 'table': table, 'rows': get_studio_service().store.list_table(table, limit)})
+    except ValueError as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/studio-service/clients', methods=['POST'])
+def api_studio_service_create_client():
+    data = request.get_json(silent=True) or {}
+    name = (data.get('name') or '').strip()
+    if not name:
+        return jsonify({'ok': False, 'error': 'name required'}), 400
+    try:
+        row = get_studio_service().store.create_client(
+            name=name,
+            phone=data.get('phone', ''),
+            email=data.get('email', ''),
+            notes=data.get('notes', ''),
+        )
+        return jsonify({'ok': True, 'client': row})
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/studio-service/sessions', methods=['POST'])
+def api_studio_service_create_session():
+    data = request.get_json(silent=True) or {}
+    client_id = data.get('client_id')
+    title = (data.get('title') or '').strip()
+    if not client_id or not title:
+        return jsonify({'ok': False, 'error': 'client_id and title required'}), 400
+    try:
+        row = get_studio_service().store.create_session(
+            client_id=client_id,
+            title=title,
+            session_type=data.get('session_type', 'tracking'),
+            room_id=data.get('room_id'),
+            engineer_id=data.get('engineer_id'),
+            scheduled_start=data.get('scheduled_start'),
+            scheduled_end=data.get('scheduled_end'),
+            notes=data.get('notes', ''),
+            project_path=data.get('project_path', ''),
+        )
+        return jsonify({'ok': True, 'session': row})
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/studio-service/sessions/<session_id>/status', methods=['POST'])
+def api_studio_service_session_status(session_id):
+    data = request.get_json(silent=True) or {}
+    status = data.get('status')
+    if not status:
+        return jsonify({'ok': False, 'error': 'status required'}), 400
+    try:
+        row = get_studio_service().store.update_session_status(session_id, status)
+        return jsonify({'ok': True, 'session': row})
+    except (ValueError, KeyError) as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/studio-service/sessions/<session_id>/items', methods=['POST'])
+def api_studio_service_session_item(session_id):
+    data = request.get_json(silent=True) or {}
+    description = (data.get('description') or '').strip()
+    if not description and not data.get('inventory_id'):
+        return jsonify({'ok': False, 'error': 'description or inventory_id required'}), 400
+    try:
+        row = get_studio_service().store.add_session_item(
+            session_id=session_id,
+            description=description,
+            quantity=float(data.get('quantity', 1)),
+            unit_price=float(data.get('unit_price', 0)),
+            unit_cost=float(data.get('unit_cost', 0)),
+            inventory_id=data.get('inventory_id'),
+            source=data.get('source', 'STUDIO_STOCK'),
+        )
+        return jsonify({'ok': True, 'item': row})
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/studio-service/sessions/<session_id>/quote', methods=['POST'])
+def api_studio_service_quote(session_id):
+    try:
+        row = get_studio_service().store.create_quote_from_session(session_id)
+        return jsonify({'ok': True, 'quote': row})
+    except KeyError as e:
+        return jsonify({'ok': False, 'error': str(e)}), 404
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/studio-service/quotes/<quote_id>/approve', methods=['POST'])
+def api_studio_service_approve_quote(quote_id):
+    try:
+        row = get_studio_service().store.approve_quote(quote_id)
+        return jsonify({'ok': True, 'quote': row})
+    except KeyError as e:
+        return jsonify({'ok': False, 'error': str(e)}), 404
+
+
+@app.route('/api/studio-service/sessions/<session_id>/invoice', methods=['POST'])
+def api_studio_service_invoice(session_id):
+    try:
+        row = get_studio_service().store.create_invoice_from_session(session_id)
+        return jsonify({'ok': True, 'invoice': row})
+    except KeyError as e:
+        return jsonify({'ok': False, 'error': str(e)}), 404
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/studio-service/invoices/<invoice_id>/approve', methods=['POST'])
+def api_studio_service_approve_invoice(invoice_id):
+    try:
+        row = get_studio_service().store.approve_invoice(invoice_id)
+        return jsonify({'ok': True, 'invoice': row})
+    except KeyError as e:
+        return jsonify({'ok': False, 'error': str(e)}), 404
+
+
+@app.route('/api/studio-service/invoices/<invoice_id>/pay', methods=['POST'])
+def api_studio_service_pay(invoice_id):
+    data = request.get_json(silent=True) or {}
+    try:
+        amount = float(data.get('amount', 0))
+        if amount <= 0:
+            return jsonify({'ok': False, 'error': 'amount must be > 0'}), 400
+        row = get_studio_service().store.record_payment(
+            invoice_id, amount=amount, method=data.get('method', 'transfer')
+        )
+        return jsonify({'ok': True, 'payment': row})
+    except KeyError as e:
+        return jsonify({'ok': False, 'error': str(e)}), 404
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/studio-service/communications', methods=['POST'])
+def api_studio_service_draft_comm():
+    data = request.get_json(silent=True) or {}
+    subject = (data.get('subject') or '').strip()
+    body = (data.get('body') or '').strip()
+    if not subject or not body:
+        return jsonify({'ok': False, 'error': 'subject and body required'}), 400
+    try:
+        row = get_studio_service().store.draft_communication(
+            subject=subject,
+            body=body,
+            client_id=data.get('client_id'),
+            session_id=data.get('session_id'),
+            channel=data.get('channel', 'email'),
+        )
+        return jsonify({'ok': True, 'communication': row})
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/studio-service/communications/<comm_id>/approve', methods=['POST'])
+def api_studio_service_approve_comm(comm_id):
+    try:
+        row = get_studio_service().store.approve_communication(comm_id)
+        return jsonify({'ok': True, 'communication': row})
+    except KeyError as e:
+        return jsonify({'ok': False, 'error': str(e)}), 404
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 

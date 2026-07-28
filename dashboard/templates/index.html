@@ -41,6 +41,9 @@
       <button class="nav-btn" data-section="remote">
         <span class="nav-icon">&#9830;</span> Remote
       </button>
+      <button class="nav-btn" data-section="studio-ops">
+        <span class="nav-icon">&#9744;</span> Studio Ops
+      </button>
     </div>
 
     <div class="sidebar-footer">
@@ -472,6 +475,83 @@
         <div id="remote-peers-list" class="remote-list">
           <p class="empty-note">No companions paired yet.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- STUDIO OPS (Service Department → studio) -->
+    <section id="studio-ops" class="section">
+      <div class="section-header">
+        <h1>Studio Ops</h1>
+        <div class="modules-header-meta">
+          <span class="section-subtitle">Clients · sessions · quotes · invoices — AI proposes, you approve</span>
+          <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/workflows/studio-service-ops.md'); return false;">Workflow &rarr;</a>
+        </div>
+      </div>
+
+      <div class="stats-row" id="studio-ops-stats">
+        <div class="stat-card"><div class="stat-value" id="so-clients">—</div><div class="stat-label">Clients</div></div>
+        <div class="stat-card"><div class="stat-value" id="so-sessions">—</div><div class="stat-label">Open Sessions</div></div>
+        <div class="stat-card"><div class="stat-value" id="so-quotes">—</div><div class="stat-label">Draft Quotes</div></div>
+        <div class="stat-card"><div class="stat-value" id="so-invoices">—</div><div class="stat-label">Open Invoices</div></div>
+        <div class="stat-card"><div class="stat-value" id="so-compliance">—</div><div class="stat-label">Compliance</div></div>
+      </div>
+
+      <div class="remote-layout" style="margin-top:1.2rem">
+        <div class="card remote-card">
+          <h3 class="card-title">New Client</h3>
+          <label class="field-label">Name</label>
+          <input type="text" id="so-client-name" class="field-inline" placeholder="Artist / band / label">
+          <label class="field-label">Email</label>
+          <input type="email" id="so-client-email" class="field-inline" placeholder="billing@example.com">
+          <label class="field-label">Phone</label>
+          <input type="text" id="so-client-phone" class="field-inline" placeholder="">
+          <div class="remote-actions">
+            <button type="button" class="btn-primary" id="btn-so-client">Add Client</button>
+          </div>
+        </div>
+
+        <div class="card remote-card">
+          <h3 class="card-title">New Session</h3>
+          <label class="field-label">Client</label>
+          <select id="so-session-client" class="field-inline"></select>
+          <label class="field-label">Title</label>
+          <input type="text" id="so-session-title" class="field-inline" placeholder="Tracking — song name">
+          <label class="field-label">Type</label>
+          <select id="so-session-type" class="field-inline">
+            <option value="tracking">tracking</option>
+            <option value="vocal">vocal</option>
+            <option value="overdub">overdub</option>
+            <option value="mix">mix</option>
+            <option value="master">master</option>
+            <option value="rehearsal">rehearsal</option>
+            <option value="writing">writing</option>
+            <option value="production">production</option>
+            <option value="remote">remote</option>
+            <option value="other">other</option>
+          </select>
+          <label class="field-label">Room</label>
+          <select id="so-session-room" class="field-inline"></select>
+          <div class="remote-actions">
+            <button type="button" class="btn-primary" id="btn-so-session">Book Inquiry</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="remote-layout" style="margin-top:1.2rem">
+        <div class="card remote-card">
+          <h3 class="card-title">Recent Sessions</h3>
+          <div id="so-sessions-list" class="remote-list"><p class="empty-note">Loading…</p></div>
+        </div>
+        <div class="card remote-card">
+          <h3 class="card-title">Pending Approvals</h3>
+          <p class="field-hint">Quotes and invoices stay draft until you approve.</p>
+          <div id="so-approvals-list" class="remote-list"><p class="empty-note">None pending.</p></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.2rem">
+        <h3 class="card-title">Compliance Due</h3>
+        <div id="so-compliance-list" class="remote-list"><p class="empty-note">None open.</p></div>
       </div>
     </section>
 
