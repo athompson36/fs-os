@@ -46,6 +46,11 @@ Everything funnels through a few ideas:
 
 *Flyover Studio OS: one place for how the studio thinks, not a replacement for the music.*
 
-## Traktor library and archive tools
+## Music Intelligence (Traktor Lab)
 
-`tools/traktor-library/` provides safe Traktor backups, dynamic BPM/key/vibe analysis, loop-candidate detection, mix recommendations, duplicate reports, tempo-map plans, and an S2 MK1 controller-mapping specification. See `tools/traktor-library/README.md`.
+`tools/traktor-library/` provides safe Traktor backups, dynamic BPM/key/vibe analysis, loop-candidate detection, mix recommendations, duplicate reports, tempo-map plans, and an S2 MK1 controller-mapping specification. This is the MVP implementation of the broader Music Intelligence subsystem.
+
+**Architecture:** `Cursor Docs/architecture/music-intelligence-architecture.md`  
+**Roadmap:** `Cursor Docs/roadmaps/music-intelligence-roadmap.md`  
+**Feature Status:** `Cursor Docs/roadmaps/feature-status.json`  
+**Tool README:** `tools/traktor-library/README.md`

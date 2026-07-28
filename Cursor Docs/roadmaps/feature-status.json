@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "features": [
+    {"id": "traktor_backup", "status": "mvp", "implementation": "tools/traktor-library/traktor_tool.py"},
+    {"id": "dynamic_tempo", "status": "mvp", "implementation": "tools/traktor-library/traktor_tool.py"},
+    {"id": "quantization_plan", "status": "mvp", "implementation": "tools/traktor-library/traktor_tool.py", "notes": "non-destructive plan only"},
+    {"id": "key_vibe_analysis", "status": "mvp", "implementation": "tools/traktor-library/traktor_tool.py"},
+    {"id": "semantic_genre_vibe", "status": "scaffold"},
+    {"id": "mix_recommendations", "status": "mvp"},
+    {"id": "phrase_aware_transitions", "status": "scaffold"},
+    {"id": "loop_sample_flags", "status": "mvp_heuristic"},
+    {"id": "visual_controller_mapper", "status": "scaffold"},
+    {"id": "s2_mk1_fx34_mapping", "status": "portable_spec", "notes": "TSI compilation requires known-good export"},
+    {"id": "exact_duplicates", "status": "mvp"},
+    {"id": "near_duplicates", "status": "scaffold"},
+    {"id": "keeper_scoring", "status": "mvp_basic"},
+    {"id": "quarantine_and_undo", "status": "scaffold"},
+    {"id": "traktor_collection_adapter", "status": "scaffold"}
+  ]
+}
