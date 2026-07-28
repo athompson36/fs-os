@@ -72,6 +72,27 @@ for rec in recommendations:
 
 ### Controller Mapping
 
+#### Visual Editor (Web UI)
+
+```bash
+# Start the web-based mapping editor
+flyover-mapping-editor
+
+# Or with custom settings
+python -m flyover_music_intelligence.controllers.mapping_editor --host 0.0.0.0 --port 8080
+```
+
+Open http://localhost:5050 for:
+- Interactive controller diagram
+- Click-to-bind workflow
+- Layer management (modifier contexts)
+- Real-time validation
+- Import/export JSON mappings
+
+See `flyover_music_intelligence/controllers/MAPPING_EDITOR.md` for full documentation.
+
+#### Programmatic API
+
 ```python
 from flyover_music_intelligence.controllers import ControllerMap, ControlBinding, MappingValidator
 

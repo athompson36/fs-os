@@ -32,6 +32,7 @@ setup(
     entry_points={
         "console_scripts": [
             "flyover-music=flyover_music_intelligence.cli:main",
+            "flyover-mapping-editor=flyover_music_intelligence.controllers.mapping_editor:start_mapping_editor",
         ],
     },
     classifiers=[

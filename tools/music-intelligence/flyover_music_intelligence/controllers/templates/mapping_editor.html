@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flyover Music Intelligence - Controller Mapping Editor</title>
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --bg-tertiary: #3a3a3a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --accent: #4a9eff;
+            --accent-hover: #6bb0ff;
+            --warning: #ff9800;
+            --error: #f44336;
+            --success: #4caf50;
+            --border: #404040;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            grid-template-rows: 60px 1fr 40px;
+            height: 100vh;
+            gap: 1px;
+            background: var(--border);
+        }
+        
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        .header h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: var(--accent-hover);
+        }
+        
+        button:disabled {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+        
+        button.secondary {
+            background: var(--bg-tertiary);
+        }
+        
+        button.secondary:hover {
+            background: var(--bg-secondary);
+        }
+        
+        /* Left Panel - Controller List */
+        .left-panel {
+            background: var(--bg-secondary);
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .panel-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+        
+        .mapping-info {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        
+        .mapping-info input {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        
+        .layer-list {
+            list-style: none;
+        }
+        
+        .layer-item {
+            background: var(--bg-tertiary);
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .layer-item:hover {
+            background: var(--bg-primary);
+        }
+        
+        .layer-item.active {
+            background: var(--accent);
+        }
+        
+        /* Center Panel - Controller Diagram */
+        .center-panel {
+            background: var(--bg-primary);
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .controller-diagram {
+            flex: 1;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .controller-svg {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+        }
+        
+        .control-element {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .control-element:hover {
+            filter: brightness(1.3);
+        }
+        
+        .control-element.bound {
+            fill: var(--accent);
+        }
+        
+        .control-element.selected {
+            stroke: var(--warning);
+            stroke-width: 3;
+        }
+        
+        .control-label {
+            font-size: 10px;
+            fill: var(--text-primary);
+            pointer-events: none;
+        }
+        
+        /* Right Panel - Binding Inspector */
+        .right-panel {
+            background: var(--bg-secondary);
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .inspector {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        
+        .inspector label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            margin-top: 10px;
+        }
+        
+        .inspector label:first-child {
+            margin-top: 0;
+        }
+        
+        .inspector input,
+        .inspector select {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 8px;
+            border-radius: 4px;
+        }
+        
+        .binding-list {
+            list-style: none;
+        }
+        
+        .binding-item {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .binding-item:hover {
+            background: var(--bg-primary);
+        }
+        
+        .binding-item.selected {
+            border-left: 3px solid var(--accent);
+        }
+        
+        .binding-control {
+            font-weight: 600;
+            color: var(--accent);
+        }
+        
+        .binding-command {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .validation-warnings {
+            background: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        
+        .warning-item {
+            background: var(--warning);
+            color: var(--bg-primary);
+            padding: 8px;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        
+        /* Footer */
+        .footer {
+            grid-column: 1 / -1;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .status {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .status-item.valid {
+            color: var(--success);
+        }
+        
+        .status-item.invalid {
+            color: var(--error);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 20px;
+        }
+        
+        .modal-content input {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Controller Mapping Editor</h1>
+            <div class="header-actions">
+                <button id="new-mapping-btn" class="secondary">New</button>
+                <button id="load-mapping-btn" class="secondary">Load</button>
+                <button id="save-mapping-btn">Save</button>
+                <button id="validate-btn" class="secondary">Validate</button>
+            </div>
+        </div>
+        
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <div class="panel-title">Mapping Details</div>
+            <div class="mapping-info">
+                <input type="text" id="mapping-name" placeholder="Mapping Name" disabled>
+                <input type="text" id="controller-name" placeholder="Controller" disabled>
+                <input type="text" id="mapping-version" placeholder="Version" disabled>
+            </div>
+            
+            <div class="panel-title">Layers</div>
+            <ul class="layer-list" id="layer-list">
+                <li class="layer-item active" data-layer="default">Default</li>
+            </ul>
+            
+            <button id="add-layer-btn" style="width: 100%; margin-top: 10px;">Add Layer</button>
+        </div>
+        
+        <!-- Center Panel -->
+        <div class="center-panel">
+            <div class="panel-title">Controller Diagram</div>
+            <div class="controller-diagram" id="controller-diagram">
+                <!-- SVG controller diagram will be rendered here -->
+                <svg class="controller-svg" viewBox="0 0 800 400" id="controller-svg">
+                    <!-- S2 MK1 Basic Diagram -->
+                    <rect x="50" y="50" width="700" height="300" rx="10" fill="#333" stroke="#555" stroke-width="2"/>
+                    
+                    <!-- Deck A -->
+                    <g class="control-element" data-control="deck-a-sync" data-type="button">
+                        <circle cx="150" cy="150" r="20" fill="#555"/>
+                        <text class="control-label" x="150" y="185" text-anchor="middle">SYNC A</text>
+                    </g>
+                    
+                    <g class="control-element" data-control="deck-a-jog" data-type="rotary">
+                        <circle cx="200" cy="200" r="40" fill="#444" stroke="#666" stroke-width="3"/>
+                        <text class="control-label" x="200" y="260" text-anchor="middle">JOG A</text>
+                    </g>
+                    
+                    <!-- Deck B -->
+                    <g class="control-element" data-control="deck-b-sync" data-type="button">
+                        <circle cx="650" cy="150" r="20" fill="#555"/>
+                        <text class="control-label" x="650" y="185" text-anchor="middle">SYNC B</text>
+                    </g>
+                    
+                    <g class="control-element" data-control="deck-b-jog" data-type="rotary">
+                        <circle cx="600" cy="200" r="40" fill="#444" stroke="#666" stroke-width="3"/>
+                        <text class="control-label" x="600" y="260" text-anchor="middle">JOG B</text>
+                    </g>
+                    
+                    <!-- Crossfader -->
+                    <g class="control-element" data-control="crossfader" data-type="fader">
+                        <rect x="300" y="300" width="200" height="20" rx="10" fill="#555"/>
+                        <text class="control-label" x="400" y="340" text-anchor="middle">CROSSFADER</text>
+                    </g>
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div class="panel-title">Binding Inspector</div>
+            <div class="inspector" id="binding-inspector">
+                <label>Control</label>
+                <input type="text" id="inspector-control" disabled>
+                
+                <label>Gesture</label>
+                <select id="inspector-gesture">
+                    <option value="press">Press</option>
+                    <option value="hold">Hold</option>
+                    <option value="turn">Turn</option>
+                    <option value="slide">Slide</option>
+                    <option value="touch">Touch</option>
+                </select>
+                
+                <label>Command</label>
+                <select id="inspector-command">
+                    <option value="">-- Select Command --</option>
+                    <option value="Play/Pause">Play/Pause</option>
+                    <option value="Cue">Cue</option>
+                    <option value="Sync">Sync</option>
+                    <option value="FX Unit 1 On">FX Unit 1 On</option>
+                </select>
+                
+                <label>Interaction</label>
+                <select id="inspector-interaction">
+                    <option value="toggle">Toggle</option>
+                    <option value="hold">Hold</option>
+                    <option value="direct">Direct</option>
+                    <option value="relative">Relative</option>
+                </select>
+                
+                <label>Condition (optional)</label>
+                <input type="text" id="inspector-condition" placeholder="e.g. M1=1">
+                
+                <button id="save-binding-btn" style="width: 100%; margin-top: 15px;">Save Binding</button>
+                <button id="delete-binding-btn" class="secondary" style="width: 100%; margin-top: 5px;">Delete Binding</button>
+            </div>
+            
+            <div class="panel-title">All Bindings</div>
+            <ul class="binding-list" id="binding-list">
+                <!-- Bindings will be rendered here -->
+            </ul>
+            
+            <div class="validation-warnings" id="validation-warnings" style="display: none;">
+                <div class="panel-title">Validation Warnings</div>
+                <!-- Warnings will be rendered here -->
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="status">
+                <div class="status-item" id="status-bindings">0 bindings</div>
+                <div class="status-item" id="status-validation">Not validated</div>
+            </div>
+            <div>Flyover Music Intelligence v1.0.0</div>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div class="modal" id="new-mapping-modal">
+        <div class="modal-content">
+            <h2>New Mapping</h2>
+            <input type="text" id="new-mapping-name" placeholder="Mapping Name">
+            <input type="text" id="new-controller-name" placeholder="Controller (e.g. s2-mk1)">
+            <input type="text" id="new-mapping-version" placeholder="Version (e.g. 1.0.0)">
+            <div class="modal-actions">
+                <button class="secondary" id="cancel-new-btn">Cancel</button>
+                <button id="create-mapping-btn">Create</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="load-mapping-modal">
+        <div class="modal-content">
+            <h2>Load Mapping</h2>
+            <input type="text" id="load-filepath" placeholder="Path to JSON file">
+            <div class="modal-actions">
+                <button class="secondary" id="cancel-load-btn">Cancel</button>
+                <button id="load-confirm-btn">Load</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="save-mapping-modal">
+        <div class="modal-content">
+            <h2>Save Mapping</h2>
+            <input type="text" id="save-filepath" placeholder="Path to save JSON file">
+            <div class="modal-actions">
+                <button class="secondary" id="cancel-save-btn">Cancel</button>
+                <button id="save-confirm-btn">Save</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // State
+        let currentMapping = null;
+        let currentLayer = 'default';
+        let selectedControl = null;
+        let selectedBinding = null;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+        });
+        
+        function setupEventListeners() {
+            // Header buttons
+            document.getElementById('new-mapping-btn').addEventListener('click', () => {
+                document.getElementById('new-mapping-modal').classList.add('active');
+            });
+            
+            document.getElementById('load-mapping-btn').addEventListener('click', () => {
+                document.getElementById('load-mapping-modal').classList.add('active');
+            });
+            
+            document.getElementById('save-mapping-btn').addEventListener('click', () => {
+                document.getElementById('save-mapping-modal').classList.add('active');
+            });
+            
+            document.getElementById('validate-btn').addEventListener('click', validateMapping);
+            
+            // Modal actions
+            document.getElementById('cancel-new-btn').addEventListener('click', () => {
+                document.getElementById('new-mapping-modal').classList.remove('active');
+            });
+            
+            document.getElementById('create-mapping-btn').addEventListener('click', createMapping);
+            
+            document.getElementById('cancel-load-btn').addEventListener('click', () => {
+                document.getElementById('load-mapping-modal').classList.remove('active');
+            });
+            
+            document.getElementById('load-confirm-btn').addEventListener('click', loadMapping);
+            
+            document.getElementById('cancel-save-btn').addEventListener('click', () => {
+                document.getElementById('save-mapping-modal').classList.remove('active');
+            });
+            
+            document.getElementById('save-confirm-btn').addEventListener('click', saveMapping);
+            
+            // Controller diagram
+            document.querySelectorAll('.control-element').forEach(elem => {
+                elem.addEventListener('click', (e) => {
+                    const control = e.currentTarget.dataset.control;
+                    selectControl(control);
+                });
+            });
+            
+            // Binding actions
+            document.getElementById('save-binding-btn').addEventListener('click', saveBinding);
+            document.getElementById('delete-binding-btn').addEventListener('click', deleteBinding);
+        }
+        
+        async function createMapping() {
+            const name = document.getElementById('new-mapping-name').value;
+            const controller = document.getElementById('new-controller-name').value;
+            const version = document.getElementById('new-mapping-version').value;
+            
+            const response = await fetch('/api/mapping', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name, controller, version, layers: ['default']})
+            });
+            
+            if (response.ok) {
+                document.getElementById('new-mapping-modal').classList.remove('active');
+                currentMapping = {name, controller, version, bindings: []};
+                updateUI();
+            }
+        }
+        
+        async function loadMapping() {
+            const filepath = document.getElementById('load-filepath').value;
+            
+            const response = await fetch('/api/mapping/load', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filepath})
+            });
+            
+            if (response.ok) {
+                document.getElementById('load-mapping-modal').classList.remove('active');
+                await fetchMapping();
+            }
+        }
+        
+        async function saveMapping() {
+            const filepath = document.getElementById('save-filepath').value;
+            
+            const response = await fetch('/api/mapping/save', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({filepath})
+            });
+            
+            if (response.ok) {
+                document.getElementById('save-mapping-modal').classList.remove('active');
+                alert('Mapping saved successfully');
+            }
+        }
+        
+        async function fetchMapping() {
+            const response = await fetch('/api/mapping');
+            if (response.ok) {
+                currentMapping = await response.json();
+                updateUI();
+            }
+        }
+        
+        function selectControl(control) {
+            // Remove previous selection
+            document.querySelectorAll('.control-element').forEach(elem => {
+                elem.classList.remove('selected');
+            });
+            
+            // Select new control
+            const elem = document.querySelector(`[data-control="${control}"]`);
+            elem.classList.add('selected');
+            
+            selectedControl = control;
+            
+            // Update inspector
+            document.getElementById('inspector-control').value = control;
+            
+            // Find existing binding for this control in current layer
+            const binding = currentMapping?.bindings.find(b => 
+                b.control === control && (b.condition === currentLayer || (!b.condition && currentLayer === 'default'))
+            );
+            
+            if (binding) {
+                document.getElementById('inspector-gesture').value = binding.gesture;
+                document.getElementById('inspector-command').value = binding.command;
+                document.getElementById('inspector-interaction').value = binding.interaction;
+                document.getElementById('inspector-condition').value = binding.condition || '';
+            }
+        }
+        
+        async function saveBinding() {
+            if (!selectedControl || !currentMapping) return;
+            
+            const binding = {
+                control: selectedControl,
+                gesture: document.getElementById('inspector-gesture').value,
+                command: document.getElementById('inspector-command').value,
+                interaction: document.getElementById('inspector-interaction').value,
+                condition: document.getElementById('inspector-condition').value || null
+            };
+            
+            const response = await fetch('/api/binding', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(binding)
+            });
+            
+            if (response.ok) {
+                await fetchMapping();
+                updateControlDiagram();
+            }
+        }
+        
+        async function deleteBinding() {
+            if (!selectedControl || !currentMapping) return;
+            
+            const response = await fetch('/api/binding', {
+                method: 'DELETE',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    control: selectedControl,
+                    gesture: document.getElementById('inspector-gesture').value,
+                    condition: document.getElementById('inspector-condition').value || null
+                })
+            });
+            
+            if (response.ok) {
+                await fetchMapping();
+                updateControlDiagram();
+            }
+        }
+        
+        async function validateMapping() {
+            const response = await fetch('/api/validate', {method: 'POST'});
+            if (response.ok) {
+                const result = await response.json();
+                displayValidation(result);
+            }
+        }
+        
+        function updateUI() {
+            if (!currentMapping) return;
+            
+            // Update mapping info
+            document.getElementById('mapping-name').value = currentMapping.name;
+            document.getElementById('controller-name').value = currentMapping.controller;
+            document.getElementById('mapping-version').value = currentMapping.version;
+            
+            // Update bindings list
+            const bindingList = document.getElementById('binding-list');
+            bindingList.innerHTML = '';
+            
+            currentMapping.bindings.forEach((binding, index) => {
+                const li = document.createElement('li');
+                li.className = 'binding-item';
+                li.innerHTML = `
+                    <div class="binding-control">${binding.control}</div>
+                    <div class="binding-command">${binding.command}</div>
+                `;
+                li.addEventListener('click', () => selectControl(binding.control));
+                bindingList.appendChild(li);
+            });
+            
+            // Update status
+            document.getElementById('status-bindings').textContent = 
+                `${currentMapping.bindings.length} binding${currentMapping.bindings.length !== 1 ? 's' : ''}`;
+            
+            updateControlDiagram();
+        }
+        
+        function updateControlDiagram() {
+            if (!currentMapping) return;
+            
+            // Mark bound controls
+            document.querySelectorAll('.control-element').forEach(elem => {
+                const control = elem.dataset.control;
+                const bound = currentMapping.bindings.some(b => b.control === control);
+                
+                if (bound) {
+                    elem.classList.add('bound');
+                } else {
+                    elem.classList.remove('bound');
+                }
+            });
+        }
+        
+        function displayValidation(result) {
+            const statusElem = document.getElementById('status-validation');
+            const warningsElem = document.getElementById('validation-warnings');
+            
+            if (result.valid) {
+                statusElem.className = 'status-item valid';
+                statusElem.textContent = 'Valid';
+                warningsElem.style.display = 'none';
+            } else {
+                statusElem.className = 'status-item invalid';
+                statusElem.textContent = `${result.warnings.length} warning${result.warnings.length !== 1 ? 's' : ''}`;
+                
+                warningsElem.style.display = 'block';
+                warningsElem.innerHTML = '<div class="panel-title">Validation Warnings</div>';
+                
+                result.warnings.forEach(warning => {
+                    const div = document.createElement('div');
+                    div.className = 'warning-item';
+                    div.textContent = warning;
+                    warningsElem.appendChild(div);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
