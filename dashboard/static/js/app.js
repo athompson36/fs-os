@@ -20,11 +20,23 @@ function navigateTo(sectionId) {
   const btn = document.querySelector(`.nav-btn[data-section="${sectionId}"]`);
   if (section) section.classList.add('active');
   if (btn) btn.classList.add('active');
+
+  if (history.replaceState) {
+    history.replaceState(null, '', '#' + sectionId);
+  }
 }
 
 document.querySelectorAll('.nav-btn[data-section]').forEach(btn => {
   btn.addEventListener('click', () => navigateTo(btn.dataset.section));
 });
+
+// Deep-link: /#modules opens Modules tracker
+(function initHashRoute() {
+  const hash = (location.hash || '').replace(/^#/, '');
+  if (hash && document.getElementById(hash)) {
+    navigateTo(hash);
+  }
+})();
 
 // ---------------------------------------------------------------------------
 // Document viewer

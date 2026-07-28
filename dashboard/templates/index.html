@@ -35,6 +35,9 @@
       <button class="nav-btn" data-section="documents">
         <span class="nav-icon">&#9776;</span> Documents
       </button>
+      <button class="nav-btn" data-section="modules">
+        <span class="nav-icon">&#9670;</span> Modules
+      </button>
     </div>
 
     <div class="sidebar-footer">
@@ -78,6 +81,11 @@
           <span class="stat-label">MIDI Ch</span>
           <span class="stat-detail">assigned</span>
         </div>
+        <div class="stat-card" onclick="navigateTo('modules')" style="cursor:pointer" title="Open Modules tracker">
+          <span class="stat-value">{{ stats.avg_integration }}%</span>
+          <span class="stat-label">Modules</span>
+          <span class="stat-detail">{{ stats.modules }} tracked · avg integration</span>
+        </div>
       </div>
 
       <div class="overview-grid">
@@ -109,6 +117,8 @@
             <li><a href="#" onclick="viewDoc('Cursor Docs/workflows/zynthian-joue-midi-setup.md'); return false;">Zynthian + Joue Setup</a></li>
             <li><a href="#" onclick="viewDoc('Cursor Docs/workflows/guitar-pro-8-midi-export.md'); return false;">Guitar Pro MIDI Export</a></li>
             <li><a href="#" onclick="viewDoc('Cursor Docs/context/plugin-ecosystem.md'); return false;">Plugin Ecosystem</a></li>
+            <li><a href="#" onclick="navigateTo('modules'); return false;">Module Progress Tracker</a></li>
+            <li><a href="#" onclick="viewDoc('Cursor Docs/roadmaps/fs-os-external-projects-integration.md'); return false;">External Projects Roadmap</a></li>
           </ul>
         </div>
 
@@ -287,6 +297,97 @@
             </div>
             <span class="doc-date">{{ doc.modified }}</span>
           </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <!-- MODULES -->
+    <section id="modules" class="section">
+      <div class="section-header">
+        <h1>Modules</h1>
+        <div class="modules-header-meta">
+          <span class="section-subtitle">Audit {{ module_status.updated or '—' }} · click a meter for roadmap</span>
+          <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/audits/external-projects/full-audit-2026-07-28.md'); return false;">Full Audit &rarr;</a>
+          <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/roadmaps/fs-os-external-projects-integration.md'); return false;">Master Roadmap &rarr;</a>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-value">{{ module_status.averages.count }}</span>
+          <span class="stat-label">Tracked</span>
+          <span class="stat-detail">modules</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value meter-text-{{ 'high' if module_status.averages.code >= 67 else ('mid' if module_status.averages.code >= 34 else 'low') }}">{{ module_status.averages.code }}%</span>
+          <span class="stat-label">Avg Code</span>
+          <span class="stat-detail">completion</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value meter-text-{{ 'high' if module_status.averages.docs >= 67 else ('mid' if module_status.averages.docs >= 34 else 'low') }}">{{ module_status.averages.docs }}%</span>
+          <span class="stat-label">Avg Docs</span>
+          <span class="stat-detail">completion</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value meter-text-{{ 'high' if module_status.averages.integration >= 67 else ('mid' if module_status.averages.integration >= 34 else 'low') }}">{{ module_status.averages.integration }}%</span>
+          <span class="stat-label">Avg Integration</span>
+          <span class="stat-detail">into FS-OS</span>
+        </div>
+      </div>
+
+      <div class="meter-legend">
+        <span class="legend-item"><i class="legend-swatch level-high"></i> 67–100%</span>
+        <span class="legend-item"><i class="legend-swatch level-mid"></i> 34–66%</span>
+        <span class="legend-item"><i class="legend-swatch level-low"></i> 0–33%</span>
+      </div>
+
+      {% for category, mods in module_status.by_category.items() %}
+      <div class="module-category">
+        <h3 class="cat-title">{{ category }}</h3>
+        <div class="modules-grid">
+          {% for mod in mods %}
+          <article class="module-card" data-module="{{ mod.id }}">
+            <header class="module-card-head">
+              <div>
+                <h4 class="module-name">{{ mod.display_name }}</h4>
+                <p class="module-tech">{{ mod.tech }}</p>
+              </div>
+              <span class="maturity-pill maturity-{{ mod.maturity | replace('-', '') }}">{{ mod.maturity }}</span>
+            </header>
+
+            <button type="button" class="meter-row" title="Open roadmap" onclick="viewDoc('{{ mod.roadmap }}')">
+              <span class="meter-label">Code</span>
+              <div class="meter-track" role="meter" aria-valuenow="{{ mod.code_completion }}" aria-valuemin="0" aria-valuemax="100" aria-label="Code completion {{ mod.code_completion }} percent">
+                <div class="meter-fill level-{{ mod.code_completion_level }}" style="width: {{ mod.code_completion }}%"></div>
+              </div>
+              <span class="meter-pct meter-text-{{ mod.code_completion_level }}">{{ mod.code_completion }}%</span>
+            </button>
+
+            <button type="button" class="meter-row" title="Open roadmap" onclick="viewDoc('{{ mod.roadmap }}')">
+              <span class="meter-label">Docs</span>
+              <div class="meter-track" role="meter" aria-valuenow="{{ mod.docs_completion }}" aria-valuemin="0" aria-valuemax="100" aria-label="Docs completion {{ mod.docs_completion }} percent">
+                <div class="meter-fill level-{{ mod.docs_completion_level }}" style="width: {{ mod.docs_completion }}%"></div>
+              </div>
+              <span class="meter-pct meter-text-{{ mod.docs_completion_level }}">{{ mod.docs_completion }}%</span>
+            </button>
+
+            <button type="button" class="meter-row meter-row-primary" title="Open roadmap" onclick="viewDoc('{{ mod.roadmap }}')">
+              <span class="meter-label">Integration</span>
+              <div class="meter-track" role="meter" aria-valuenow="{{ mod.integration }}" aria-valuemin="0" aria-valuemax="100" aria-label="FS-OS integration {{ mod.integration }} percent">
+                <div class="meter-fill level-{{ mod.integration_level }}" style="width: {{ mod.integration }}%"></div>
+              </div>
+              <span class="meter-pct meter-text-{{ mod.integration_level }}">{{ mod.integration }}%</span>
+            </button>
+
+            <footer class="module-card-foot">
+              <span class="status-chip">docs: {{ mod.docs_status }}</span>
+              <span class="status-chip">ctx: {{ mod.context_status }}</span>
+              <span class="status-chip">tests: {{ mod.test_status }}</span>
+              <a href="#" class="action-link" onclick="viewDoc('{{ mod.roadmap }}'); return false;">Roadmap &rarr;</a>
+            </footer>
+          </article>
           {% endfor %}
         </div>
       </div>

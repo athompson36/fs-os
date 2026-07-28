@@ -149,6 +149,47 @@ def get_midi_channels():
     return channels
 
 
+def get_module_status():
+    """Load module completion / integration status for the Modules dashboard page."""
+    path = PROJECT_ROOT / 'Cursor Docs' / 'inventories' / 'module-status.json'
+    if not path.is_file():
+        return {'updated': None, 'modules': [], 'averages': {}, 'by_category': {}}
+    data = json.loads(path.read_text(encoding='utf-8'))
+    modules = data.get('modules', [])
+
+    def avg(key):
+        if not modules:
+            return 0
+        return round(sum(m.get(key, 0) for m in modules) / len(modules))
+
+    by_category = {}
+    for m in modules:
+        by_category.setdefault(m.get('category', 'Other'), []).append(m)
+
+    for m in modules:
+        for key in ('code_completion', 'docs_completion', 'integration'):
+            pct = int(m.get(key, 0))
+            if pct >= 67:
+                m[f'{key}_level'] = 'high'
+            elif pct >= 34:
+                m[f'{key}_level'] = 'mid'
+            else:
+                m[f'{key}_level'] = 'low'
+
+    return {
+        'updated': data.get('updated'),
+        'audit_doc': data.get('audit_doc', ''),
+        'modules': modules,
+        'averages': {
+            'code': avg('code_completion'),
+            'docs': avg('docs_completion'),
+            'integration': avg('integration'),
+            'count': len(modules),
+        },
+        'by_category': by_category,
+    }
+
+
 def get_studio_context():
     """Build the full studio context string for the chatbot system prompt."""
     parts = []
@@ -172,6 +213,7 @@ def get_studio_context():
         ('Cursor Docs/inventories', 'INVENTORY'),
         ('Cursor Docs/workflows', 'WORKFLOW'),
         ('Cursor Docs/templates', 'TEMPLATE'),
+        ('Cursor Docs/roadmaps', 'ROADMAP'),
     ]:
         d = PROJECT_ROOT / folder
         if not d.is_dir():
@@ -188,6 +230,12 @@ def get_studio_context():
             for f in sorted(d.glob('*.mdc')):
                 parts.append(
                     f"=== {label}: {f.stem} ===\n"
+                    + f.read_text(encoding='utf-8', errors='replace')
+                )
+        elif label == 'ROADMAP':
+            for f in sorted(d.rglob('*.md')):
+                parts.append(
+                    f"=== {label}: {f.relative_to(d)} ===\n"
                     + f.read_text(encoding='utf-8', errors='replace')
                 )
         else:
@@ -227,6 +275,7 @@ def dashboard():
     projects = get_projects()
     documents = scan_documents()
     midi_channels = get_midi_channels()
+    module_status = get_module_status()
 
     total_songs = sum(len(p['songs']) for p in projects)
     total_docs = sum(len(dl) for dl in documents.values())
@@ -239,6 +288,8 @@ def dashboard():
         'artists': len(projects),
         'documents': total_docs,
         'midi_channels': len(midi_channels),
+        'modules': module_status['averages'].get('count', 0),
+        'avg_integration': module_status['averages'].get('integration', 0),
     }
 
     return render_template('index.html',
@@ -247,8 +298,14 @@ def dashboard():
         projects=projects,
         documents=documents,
         midi_channels=midi_channels,
+        module_status=module_status,
         stats=stats,
     )
+
+
+@app.route('/api/modules')
+def api_modules():
+    return jsonify(get_module_status())
 
 
 @app.route('/api/document')
