@@ -23,11 +23,14 @@ This project should support physical studio optimization, not just digital asset
   - live rig wiring
 
 ## Inventories and templates
-- **Hardware:** `Cursor Docs/inventories/hardware-inventory.md` (17 items: Zynthian, Joué, Maschine Studio, FaderPort 16, Poly D, BSP, MicroFreak, Plinky, UM-1, Quantum, HeadRush Core, VFX-SD, overlays).
+- **Hardware:** `Cursor Docs/inventories/hardware-inventory.md` (18 items: Zynthian, Joué Play + Pro + 5 overlays, Maschine Studio, FaderPort 16, Poly D, BSP, MicroFreak, Plinky, UM-1, Quantum, HeadRush Core, VFX-SD).
 - **MIDI device layout (master):** `Cursor Docs/context/midi-device-layout.md` — physical topology, studio-wide channel scheme (ch 1–16), per-device config, DAW routing tables.
 - **Software:** `Cursor Docs/inventories/software-inventory.md` (**Guitar Pro 8**).
 - **Zynthian / Joué MIDI workflow:** `Cursor Docs/workflows/zynthian-joue-midi-setup.md`
 - **Guitar Pro → MIDI:** `Cursor Docs/workflows/guitar-pro-8-midi-export.md`
+
+## Existing reference docs
+- **Manuals index:** `Cursor Docs/inventories/manuals-reference.md` — official user manuals, MIDI implementation charts, and reference URLs for all 18 hardware items + key software.
 
 ## Recommended future docs
 - `Cursor Docs/inventories/cable-inventory.md`

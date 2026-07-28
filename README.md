@@ -45,3 +45,7 @@ Everything funnels through a few ideas:
 ---
 
 *Flyover Studio OS: one place for how the studio thinks, not a replacement for the music.*
+
+## Traktor library and archive tools
+
+`tools/traktor-library/` provides safe Traktor backups, dynamic BPM/key/vibe analysis, loop-candidate detection, mix recommendations, duplicate reports, tempo-map plans, and an S2 MK1 controller-mapping specification. See `tools/traktor-library/README.md`.

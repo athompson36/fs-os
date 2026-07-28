@@ -53,7 +53,8 @@ Canonical index: **`Cursor Docs/inventories/projects-index.md`**.
 
 ## Highest-value next files to create
 1. ~~`Cursor Docs/inventories/hardware-inventory.md`~~ — created (expand as gear accrues)
-2. `Cursor Docs/inventories/cable-inventory.md`
-3. `Cursor Docs/inventories/plinky-pack-index.md`
-4. `Cursor Docs/inventories/vfx-sd-disk-manifest.md`
-5. Optional: `Projects/songwriting/song-idea-index.md` **or** `Cursor Docs/inventories/song-idea-index.md` — pick one canonical location and link from `projects-index.md`
+2. ~~`Cursor Docs/inventories/manuals-reference.md`~~ — created (2026-07-28); all 18 hardware items + key software with official manual URLs, MIDI CC charts, SysEx references
+3. `Cursor Docs/inventories/cable-inventory.md`
+4. `Cursor Docs/inventories/plinky-pack-index.md`
+5. `Cursor Docs/inventories/vfx-sd-disk-manifest.md`
+6. Optional: `Projects/songwriting/song-idea-index.md` **or** `Cursor Docs/inventories/song-idea-index.md` — pick one canonical location and link from `projects-index.md`
