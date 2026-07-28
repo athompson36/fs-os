@@ -6,14 +6,20 @@ Real-time voice interaction and performance analysis for Flyover Studio OS.
 
 The Voice & Audio Interaction System enables natural conversation with the OS and real-time analysis of musical performances. It captures audio from microphone and computer output, provides intelligent feedback, and allows hands-free operation through voice commands.
 
+**Live conversation is OFF by default.** Enable it in Dashboard → Settings → Live Conversation, then choose activation modes (wake name, Push-to-Talk, keyboard shortcut, external device, MIDI Learn, DMX Learn). See `Cursor Docs/workflows/live-conversation-activation.md`.
+
 ## Key Features
 
 ### 🎤 Voice Interaction
+- **Disabled by default**: Master switch must be turned on explicitly
 - **Speech-to-Text**: Natural language input using Google Speech Recognition, Sphinx, or Whisper
 - **Text-to-Speech**: AI responses with configurable voices
-- **Natural Conversation**: Back-and-forth dialogue with context awareness
-- **Wake Word Activation**: Optional "Hey Studio" wake word for hands-free operation
-- **Continuous Listening**: Always-on mode for seamless interaction
+- **Natural Conversation via name**: User-selected wake name (not always-on)
+- **Push-to-Talk**: Dashboard Hold-to-Talk button
+- **Keyboard shortcut**: Configurable hotkey (capture in Settings)
+- **External devices**: Footswitch, Stream Deck, gamepad, HID
+- **MIDI Learn / DMX Learn**: Map hardware triggers to talk
+- **Continuous Listening**: Only when Live Conversation + wake name are enabled
 
 ### 🎵 Audio Capture
 - **Microphone Input**: Capture singing, playing instruments, or voice
