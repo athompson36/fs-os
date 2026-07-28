@@ -454,6 +454,169 @@ body.chat-open .main { margin-right: var(--chat-w); }
 .doc-date { font-size: 0.72rem; color: var(--text-2); font-family: var(--font-mono); white-space: nowrap; }
 .doc-item.hidden-by-filter { display: none; }
 
+/* ─── MODULES TRACKER ─── */
+.modules-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.meter-legend {
+  display: flex;
+  gap: 1.2rem;
+  margin: -0.5rem 0 1.5rem;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+.legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  border-radius: 3px;
+}
+
+.module-category { margin-bottom: 2rem; }
+
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.module-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.module-card:hover { border-color: var(--border-light); transform: translateY(-1px); }
+
+.module-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem;
+  margin-bottom: 0.3rem;
+}
+.module-name {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-0);
+}
+.module-tech {
+  font-size: 0.72rem;
+  color: var(--text-2);
+  margin-top: 0.2rem;
+}
+
+.maturity-pill {
+  flex-shrink: 0;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--bg-3);
+  color: var(--text-1);
+  border: 1px solid var(--border-light);
+}
+.maturity-latebeta { background: rgba(76,175,80,0.15); color: var(--success); border-color: rgba(76,175,80,0.3); }
+.maturity-beta { background: rgba(91,141,239,0.15); color: var(--accent-2); border-color: rgba(91,141,239,0.3); }
+.maturity-early { background: rgba(232,168,56,0.15); color: var(--warning); border-color: rgba(232,168,56,0.3); }
+.maturity-scaffold { background: rgba(224,85,85,0.12); color: var(--error); border-color: rgba(224,85,85,0.3); }
+
+.meter-row {
+  display: grid;
+  grid-template-columns: 72px 1fr 42px;
+  align-items: center;
+  gap: 0.55rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.35rem;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+  color: inherit;
+  width: 100%;
+  transition: background 0.12s, border-color 0.12s;
+}
+.meter-row:hover {
+  background: var(--bg-3);
+  border-color: var(--border-light);
+}
+.meter-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.meter-row-primary:hover { border-color: var(--accent); }
+
+.meter-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.meter-track {
+  height: 10px;
+  background: var(--bg-0);
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.meter-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+.meter-pct {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.level-high { background: linear-gradient(90deg, #3d9a55, #4caf50); }
+.level-mid { background: linear-gradient(90deg, #c48b3f, #e8a838); }
+.level-low { background: linear-gradient(90deg, #b84444, #e05555); }
+
+.meter-text-high { color: var(--success); }
+.meter-text-mid { color: var(--warning); }
+.meter-text-low { color: var(--error); }
+
+.module-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+.status-chip {
+  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  color: var(--text-2);
+  background: var(--bg-3);
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+}
+.module-card-foot .action-link { margin-left: auto; }
+
 /* ─── DOCUMENT VIEWER ─── */
 .viewer {
   position: fixed;
