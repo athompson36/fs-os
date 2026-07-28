@@ -384,6 +384,93 @@ def reload_context():
 
 
 # ---------------------------------------------------------------------------
+# Voice / Live Conversation (disabled by default)
+# ---------------------------------------------------------------------------
+
+_voice_controller = None
+
+
+def get_voice_controller():
+    """Lazy-load dashboard voice controller from tools/voice-audio-interaction."""
+    global _voice_controller
+    if _voice_controller is not None:
+        return _voice_controller
+    import sys
+    tools_path = PROJECT_ROOT / 'tools' / 'voice-audio-interaction'
+    if str(tools_path) not in sys.path:
+        sys.path.insert(0, str(tools_path))
+    from dashboard_config import DashboardController
+    config_path = PROJECT_ROOT / 'Cursor Docs' / 'config' / 'voice-audio-config.json'
+    _voice_controller = DashboardController(config_path=config_path)
+    return _voice_controller
+
+
+@app.route('/api/voice/config', methods=['GET', 'POST'])
+def api_voice_config():
+    ctrl = get_voice_controller()
+    if request.method == 'GET':
+        return jsonify(ctrl.get_config())
+    data = request.get_json(silent=True) or {}
+    return jsonify(ctrl.update_config(data))
+
+
+@app.route('/api/voice/status')
+def api_voice_status():
+    return jsonify(get_voice_controller().activation.status())
+
+
+@app.route('/api/voice/live-conversation', methods=['POST'])
+def api_voice_live_conversation():
+    data = request.get_json(silent=True) or {}
+    enabled = bool(data.get('enabled', False))
+    return jsonify(get_voice_controller().toggle_live_conversation(enabled))
+
+
+@app.route('/api/voice/ptt', methods=['POST'])
+def api_voice_ptt():
+    """Push-to-talk press/release from dashboard UI button."""
+    data = request.get_json(silent=True) or {}
+    active = bool(data.get('active', False))
+    return jsonify(get_voice_controller().activation.set_push_to_talk(active))
+
+
+@app.route('/api/voice/midi/learn', methods=['POST'])
+def api_voice_midi_learn():
+    data = request.get_json(silent=True) or {}
+    armed = bool(data.get('armed', True))
+    result = get_voice_controller().activation.arm_midi_learn(armed)
+    get_voice_controller().config.save(get_voice_controller().config_path)
+    return jsonify(result)
+
+
+@app.route('/api/voice/midi/ingest', methods=['POST'])
+def api_voice_midi_ingest():
+    data = request.get_json(silent=True) or {}
+    result = get_voice_controller().activation.ingest_midi_message(data)
+    if result.get('learned'):
+        get_voice_controller().config.save(get_voice_controller().config_path)
+    return jsonify(result)
+
+
+@app.route('/api/voice/dmx/learn', methods=['POST'])
+def api_voice_dmx_learn():
+    data = request.get_json(silent=True) or {}
+    armed = bool(data.get('armed', True))
+    result = get_voice_controller().activation.arm_dmx_learn(armed)
+    get_voice_controller().config.save(get_voice_controller().config_path)
+    return jsonify(result)
+
+
+@app.route('/api/voice/dmx/ingest', methods=['POST'])
+def api_voice_dmx_ingest():
+    data = request.get_json(silent=True) or {}
+    result = get_voice_controller().activation.ingest_dmx_frame(data)
+    if result.get('learned'):
+        get_voice_controller().config.save(get_voice_controller().config_path)
+    return jsonify(result)
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 

@@ -409,12 +409,22 @@
   <aside id="chat-panel" class="chat-panel hidden">
     <div class="chat-chrome">
       <h3>Studio Assistant</h3>
-      <button class="chat-close" onclick="toggleChat()">&times;</button>
+      <div class="chat-chrome-actions">
+        <span id="voice-status-pill" class="voice-status-pill voice-off" title="Live conversation status">Voice Off</span>
+        <button class="chat-close" onclick="toggleChat()">&times;</button>
+      </div>
     </div>
     <div id="chat-messages" class="chat-messages">
       <div class="chat-system">
         <p>I have full context on your studio: equipment, MIDI routing, projects, workflows, and documentation. Ask me anything.</p>
+        <p class="chat-system-note">Live conversation is <strong>off by default</strong>. Enable it in Settings and use Push-to-Talk, wake name, shortcut, MIDI, or DMX.</p>
       </div>
+    </div>
+    <div class="chat-controls">
+      <button type="button" id="btn-ptt" class="btn-ptt" disabled
+        title="Hold to talk (enable Live Conversation + Push-to-Talk in Settings)">
+        Hold to Talk
+      </button>
     </div>
     <form id="chat-form" class="chat-input-wrap" onsubmit="return false;">
       <input type="text" id="chat-input" placeholder="Ask about your studio..." autocomplete="off">
@@ -424,18 +434,119 @@
 
   <!-- ─── SETTINGS MODAL ─── -->
   <div id="settings-overlay" class="modal-overlay hidden" onclick="closeSettings()">
-    <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal modal-wide" onclick="event.stopPropagation()">
       <h3>Settings</h3>
 
-      <label class="field-label">LLM Provider</label>
-      <select id="llm-provider">
-        <option value="openai">OpenAI (GPT-4o)</option>
-        <option value="anthropic">Anthropic (Claude)</option>
-      </select>
+      <div class="settings-tabs">
+        <button type="button" class="settings-tab active" data-tab="llm">Assistant</button>
+        <button type="button" class="settings-tab" data-tab="voice">Live Conversation</button>
+      </div>
 
-      <label class="field-label">API Key</label>
-      <input type="password" id="api-key-input" placeholder="sk-...">
-      <p class="field-hint">Stored in your browser only. Never sent anywhere except the provider you selected.</p>
+      <div id="settings-tab-llm" class="settings-pane active">
+        <label class="field-label">LLM Provider</label>
+        <select id="llm-provider">
+          <option value="openai">OpenAI (GPT-4o)</option>
+          <option value="anthropic">Anthropic (Claude)</option>
+        </select>
+
+        <label class="field-label">API Key</label>
+        <input type="password" id="api-key-input" placeholder="sk-...">
+        <p class="field-hint">Stored in your browser only. Never sent anywhere except the provider you selected.</p>
+      </div>
+
+      <div id="settings-tab-voice" class="settings-pane">
+        <div class="toggle-row">
+          <div>
+            <label class="field-label" for="live-conversation-toggle">Live Conversation</label>
+            <p class="field-hint">Master switch. Off by default — the agent will not listen until you enable this and at least one activation mode.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="live-conversation-toggle">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <fieldset class="activation-fieldset" id="activation-fieldset" disabled>
+          <legend>Activation Modes</legend>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-wake-name">
+              <span>Natural conversation via name</span>
+            </label>
+            <input type="text" id="wake-name-input" class="field-inline" placeholder="Name the agent listens for" value="Studio">
+            <p class="field-hint">Say the name to start a back-and-forth conversation.</p>
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-ptt" checked>
+              <span>Push-to-Talk (dashboard button)</span>
+            </label>
+            <label class="check-row sub">
+              <input type="checkbox" id="ptt-hold" checked>
+              <span>Hold to talk (uncheck for toggle)</span>
+            </label>
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-shortcut">
+              <span>Keyboard shortcut</span>
+            </label>
+            <input type="text" id="shortcut-input" class="field-inline" value="Ctrl+Shift+Space" placeholder="e.g. Ctrl+Shift+Space">
+            <button type="button" class="btn-ghost btn-sm" id="btn-capture-shortcut">Capture next key</button>
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-external">
+              <span>External input device</span>
+            </label>
+            <select id="external-device-type">
+              <option value="none">None</option>
+              <option value="footswitch">USB / MIDI Footswitch</option>
+              <option value="streamdeck">Elgato Stream Deck</option>
+              <option value="gamepad">Gamepad / Controller</option>
+              <option value="hid_button">Generic HID Button</option>
+              <option value="custom">Custom Device ID</option>
+            </select>
+            <input type="text" id="external-device-id" class="field-inline" placeholder="Device ID (optional)">
+            <input type="number" id="external-button-index" class="field-inline field-narrow" min="0" value="0" title="Button index">
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-midi">
+              <span>MIDI trigger</span>
+            </label>
+            <div class="learn-row">
+              <button type="button" class="btn-outline btn-sm" id="btn-midi-learn">MIDI Learn</button>
+              <span id="midi-binding-label" class="binding-label">No binding</span>
+            </div>
+            <p class="field-hint">Arm Learn, then press a note/CC on your controller.</p>
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-dmx">
+              <span>DMX trigger</span>
+            </label>
+            <div class="learn-row">
+              <button type="button" class="btn-outline btn-sm" id="btn-dmx-learn">DMX Learn</button>
+              <span id="dmx-binding-label" class="binding-label">No binding</span>
+            </div>
+            <p class="field-hint">Arm Learn, then raise a DMX channel (largest rising edge is captured).</p>
+          </div>
+        </fieldset>
+
+        <label class="field-label">Audio Source</label>
+        <select id="voice-audio-source">
+          <option value="microphone">Microphone</option>
+          <option value="output">Computer audio output</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
 
       <div class="modal-actions">
         <button onclick="saveSettings()" class="btn-primary">Save</button>

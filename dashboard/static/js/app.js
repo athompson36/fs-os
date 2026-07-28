@@ -188,8 +188,147 @@ document.getElementById('chat-form').addEventListener('submit', async e => {
 });
 
 // ---------------------------------------------------------------------------
-// Settings
+// Settings + Live Conversation (OFF by default)
 // ---------------------------------------------------------------------------
+
+let voiceConfig = null;
+let capturingShortcut = false;
+let shortcutHeld = false;
+
+function formatMidiBinding(b) {
+  if (!b) return 'No binding';
+  return `${(b.type || 'note').toUpperCase()} ch${b.channel} #${b.note_or_cc}` +
+    (b.port_name ? ` @ ${b.port_name}` : '');
+}
+
+function formatDmxBinding(b) {
+  if (!b) return 'No binding';
+  return `U${b.universe} Ch${b.channel} ≥ ${b.threshold}`;
+}
+
+function updateVoiceStatusPill(status) {
+  const pill = document.getElementById('voice-status-pill');
+  const ptt = document.getElementById('btn-ptt');
+  if (!pill) return;
+
+  if (!status || !status.live_conversation_enabled) {
+    pill.textContent = 'Voice Off';
+    pill.className = 'voice-status-pill voice-off';
+    if (ptt) ptt.disabled = true;
+    return;
+  }
+
+  if (status.listening || status.ptt_active) {
+    pill.textContent = 'Listening';
+    pill.className = 'voice-status-pill voice-listening';
+  } else {
+    pill.textContent = 'Voice Ready';
+    pill.className = 'voice-status-pill voice-ready';
+  }
+
+  if (ptt) {
+    const pttEnabled = (status.enabled_modes || []).includes('push_to_talk');
+    ptt.disabled = !pttEnabled;
+    ptt.classList.toggle('active', !!status.ptt_active);
+  }
+}
+
+function syncActivationFieldset() {
+  const master = document.getElementById('live-conversation-toggle');
+  const fieldset = document.getElementById('activation-fieldset');
+  if (fieldset && master) fieldset.disabled = !master.checked;
+}
+
+async function loadVoiceConfigIntoForm() {
+  try {
+    const resp = await fetch('/api/voice/config');
+    voiceConfig = await resp.json();
+  } catch (err) {
+    console.warn('Failed to load voice config', err);
+    voiceConfig = null;
+    return;
+  }
+
+  const live = !!voiceConfig.live_conversation_enabled;
+  document.getElementById('live-conversation-toggle').checked = live;
+  syncActivationFieldset();
+
+  const act = voiceConfig.activation || {};
+  const wake = act.wake_name || {};
+  const ptt = act.push_to_talk || {};
+  const shortcut = act.keyboard_shortcut || {};
+  const external = act.external_input || {};
+  const midi = act.midi || {};
+  const dmx = act.dmx || {};
+
+  document.getElementById('act-wake-name').checked = !!wake.enabled;
+  document.getElementById('wake-name-input').value = wake.name || 'Studio';
+  document.getElementById('act-ptt').checked = ptt.enabled !== false;
+  document.getElementById('ptt-hold').checked = ptt.hold_to_talk !== false;
+  document.getElementById('act-shortcut').checked = !!shortcut.enabled;
+  document.getElementById('shortcut-input').value = shortcut.shortcut || 'Ctrl+Shift+Space';
+  document.getElementById('act-external').checked = !!external.enabled;
+  document.getElementById('external-device-type').value = external.device_type || 'none';
+  document.getElementById('external-device-id').value = external.device_id || '';
+  document.getElementById('external-button-index').value = external.button_index || 0;
+  document.getElementById('act-midi').checked = !!midi.enabled;
+  document.getElementById('act-dmx').checked = !!dmx.enabled;
+  document.getElementById('voice-audio-source').value = voiceConfig.audio_source || 'microphone';
+
+  const midiLabel = document.getElementById('midi-binding-label');
+  midiLabel.textContent = formatMidiBinding(midi.binding);
+  midiLabel.className = 'binding-label' + (midi.binding ? ' bound' : '') + (midi.learn_mode ? ' learning' : '');
+
+  const dmxLabel = document.getElementById('dmx-binding-label');
+  dmxLabel.textContent = formatDmxBinding(dmx.binding);
+  dmxLabel.className = 'binding-label' + (dmx.binding ? ' bound' : '') + (dmx.learn_mode ? ' learning' : '');
+
+  updateVoiceStatusPill(voiceConfig.activation_status || {
+    live_conversation_enabled: live,
+    enabled_modes: live ? Object.keys(act).filter(k => act[k] && act[k].enabled) : [],
+  });
+}
+
+function collectVoiceConfigFromForm() {
+  return {
+    live_conversation_enabled: document.getElementById('live-conversation-toggle').checked,
+    audio_source: document.getElementById('voice-audio-source').value,
+    activation: {
+      wake_name: {
+        enabled: document.getElementById('act-wake-name').checked,
+        name: document.getElementById('wake-name-input').value.trim() || 'Studio',
+        require_exact: false,
+      },
+      push_to_talk: {
+        enabled: document.getElementById('act-ptt').checked,
+        hold_to_talk: document.getElementById('ptt-hold').checked,
+      },
+      keyboard_shortcut: {
+        enabled: document.getElementById('act-shortcut').checked,
+        shortcut: document.getElementById('shortcut-input').value.trim() || 'Ctrl+Shift+Space',
+        hold_to_talk: true,
+      },
+      external_input: {
+        enabled: document.getElementById('act-external').checked,
+        device_type: document.getElementById('external-device-type').value,
+        device_id: document.getElementById('external-device-id').value.trim(),
+        button_index: parseInt(document.getElementById('external-button-index').value, 10) || 0,
+      },
+      midi: {
+        enabled: document.getElementById('act-midi').checked,
+        learn_mode: false,
+        binding: (voiceConfig && voiceConfig.activation && voiceConfig.activation.midi)
+          ? voiceConfig.activation.midi.binding : null,
+      },
+      dmx: {
+        enabled: document.getElementById('act-dmx').checked,
+        learn_mode: false,
+        binding: (voiceConfig && voiceConfig.activation && voiceConfig.activation.dmx)
+          ? voiceConfig.activation.dmx.binding : null,
+      },
+    },
+  };
+}
 
 function openSettings() {
   const overlay = document.getElementById('settings-overlay');
@@ -197,24 +336,159 @@ function openSettings() {
 
   document.getElementById('api-key-input').value = localStorage.getItem('flyover_api_key') || '';
   document.getElementById('llm-provider').value = localStorage.getItem('flyover_provider') || 'openai';
+  loadVoiceConfigIntoForm();
 }
 
 function closeSettings() {
   document.getElementById('settings-overlay').classList.add('hidden');
+  capturingShortcut = false;
+  const btn = document.getElementById('btn-capture-shortcut');
+  if (btn) btn.textContent = 'Capture next key';
 }
 
-function saveSettings() {
+async function saveSettings() {
   const key = document.getElementById('api-key-input').value.trim();
   const provider = document.getElementById('llm-provider').value;
 
   if (key) localStorage.setItem('flyover_api_key', key);
   else localStorage.removeItem('flyover_api_key');
-
   localStorage.setItem('flyover_provider', provider);
+
+  try {
+    const payload = collectVoiceConfigFromForm();
+    const resp = await fetch('/api/voice/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    voiceConfig = await resp.json();
+    updateVoiceStatusPill(voiceConfig.activation_status);
+  } catch (err) {
+    console.warn('Failed to save voice config', err);
+  }
+
   closeSettings();
 }
 
 document.getElementById('btn-settings').addEventListener('click', openSettings);
+
+document.querySelectorAll('.settings-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.settings-pane').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    const pane = document.getElementById('settings-tab-' + tab.dataset.tab);
+    if (pane) pane.classList.add('active');
+  });
+});
+
+const liveToggle = document.getElementById('live-conversation-toggle');
+if (liveToggle) liveToggle.addEventListener('change', syncActivationFieldset);
+
+const btnCaptureShortcut = document.getElementById('btn-capture-shortcut');
+if (btnCaptureShortcut) {
+  btnCaptureShortcut.addEventListener('click', () => {
+    capturingShortcut = true;
+    btnCaptureShortcut.textContent = 'Press keys…';
+  });
+}
+
+async function armMidiLearn() {
+  const label = document.getElementById('midi-binding-label');
+  label.textContent = 'Listening for MIDI…';
+  label.className = 'binding-label learning';
+  document.getElementById('act-midi').checked = true;
+  const resp = await fetch('/api/voice/midi/learn', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ armed: true }),
+  });
+  const data = await resp.json();
+  if (!data.ok && data.error) {
+    label.textContent = data.error;
+    label.className = 'binding-label';
+  }
+}
+
+async function armDmxLearn() {
+  const label = document.getElementById('dmx-binding-label');
+  label.textContent = 'Listening for DMX…';
+  label.className = 'binding-label learning';
+  document.getElementById('act-dmx').checked = true;
+  const resp = await fetch('/api/voice/dmx/learn', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ armed: true }),
+  });
+  const data = await resp.json();
+  if (!data.ok && data.error) {
+    label.textContent = data.error;
+    label.className = 'binding-label';
+  }
+}
+
+document.getElementById('btn-midi-learn')?.addEventListener('click', armMidiLearn);
+document.getElementById('btn-dmx-learn')?.addEventListener('click', armDmxLearn);
+
+// ---------------------------------------------------------------------------
+// Push-to-Talk
+// ---------------------------------------------------------------------------
+
+async function setPtt(active) {
+  try {
+    const resp = await fetch('/api/voice/ptt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active }),
+    });
+    const data = await resp.json();
+    updateVoiceStatusPill(data);
+    return data;
+  } catch (err) {
+    console.warn('PTT failed', err);
+  }
+}
+
+const btnPtt = document.getElementById('btn-ptt');
+if (btnPtt) {
+  btnPtt.addEventListener('mousedown', e => { e.preventDefault(); setPtt(true); });
+  btnPtt.addEventListener('mouseup', () => setPtt(false));
+  btnPtt.addEventListener('mouseleave', () => {
+    if (btnPtt.classList.contains('active')) setPtt(false);
+  });
+  btnPtt.addEventListener('touchstart', e => { e.preventDefault(); setPtt(true); }, { passive: false });
+  btnPtt.addEventListener('touchend', () => setPtt(false));
+}
+
+function eventMatchesShortcut(e, shortcut) {
+  if (!shortcut) return false;
+  const parts = shortcut.toLowerCase().split('+').map(s => s.trim());
+  const needCtrl = parts.includes('ctrl') || parts.includes('control');
+  const needMeta = parts.includes('meta') || parts.includes('cmd') || parts.includes('command');
+  const needAlt = parts.includes('alt') || parts.includes('option');
+  const needShift = parts.includes('shift');
+  const keyPart = parts.filter(p => !['ctrl', 'control', 'meta', 'cmd', 'command', 'alt', 'option', 'shift'].includes(p))[0];
+  if (!!e.ctrlKey !== needCtrl) return false;
+  if (!!e.metaKey !== needMeta) return false;
+  if (!!e.altKey !== needAlt) return false;
+  if (!!e.shiftKey !== needShift) return false;
+  if (!keyPart) return false;
+  const key = e.key === ' ' ? 'space' : e.key.toLowerCase();
+  return key === keyPart || e.code.toLowerCase() === keyPart || e.code.toLowerCase() === `key${keyPart}`;
+}
+
+function shortcutFromEvent(e) {
+  const parts = [];
+  if (e.ctrlKey) parts.push('Ctrl');
+  if (e.metaKey) parts.push('Meta');
+  if (e.altKey) parts.push('Alt');
+  if (e.shiftKey) parts.push('Shift');
+  let key = e.key;
+  if (key === ' ') key = 'Space';
+  else if (key.length === 1) key = key.toUpperCase();
+  if (!['Control', 'Meta', 'Alt', 'Shift'].includes(e.key)) parts.push(key);
+  return parts.join('+');
+}
 
 // ---------------------------------------------------------------------------
 // Search / Filter
@@ -247,10 +521,54 @@ if (docSearch) {
 // ---------------------------------------------------------------------------
 
 document.addEventListener('keydown', e => {
+  if (capturingShortcut) {
+    e.preventDefault();
+    if (['Control', 'Meta', 'Alt', 'Shift'].includes(e.key)) return;
+    const combo = shortcutFromEvent(e);
+    document.getElementById('shortcut-input').value = combo;
+    capturingShortcut = false;
+    const btn = document.getElementById('btn-capture-shortcut');
+    if (btn) btn.textContent = 'Capture next key';
+    return;
+  }
+
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
     e.preventDefault();
     navigateTo('documents');
     const search = document.getElementById('doc-search');
     if (search) search.focus();
+    return;
+  }
+
+  // Configured voice shortcut
+  const shortcut = voiceConfig?.activation?.keyboard_shortcut;
+  if (
+    voiceConfig?.live_conversation_enabled &&
+    shortcut?.enabled &&
+    !shortcutHeld &&
+    eventMatchesShortcut(e, shortcut.shortcut)
+  ) {
+    e.preventDefault();
+    shortcutHeld = true;
+    setPtt(true);
   }
 });
+
+document.addEventListener('keyup', e => {
+  const shortcut = voiceConfig?.activation?.keyboard_shortcut;
+  if (shortcutHeld && shortcut?.enabled && eventMatchesShortcut(e, shortcut.shortcut)) {
+    shortcutHeld = false;
+    setPtt(false);
+  }
+});
+
+// Load voice status on boot (live conversation remains off until enabled)
+fetch('/api/voice/status')
+  .then(r => r.json())
+  .then(status => {
+    updateVoiceStatusPill(status);
+    return fetch('/api/voice/config');
+  })
+  .then(r => r.json())
+  .then(cfg => { voiceConfig = cfg; })
+  .catch(() => {});

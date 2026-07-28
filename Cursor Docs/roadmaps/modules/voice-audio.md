@@ -21,9 +21,9 @@
 
 ## Key Gaps
 
-- No dashboard UI yet
-- Hardware-dependent testing
-- No automated tests
+- Live conversation activation UI shipped (master OFF by default; PTT / wake name / shortcut / MIDI+DMX learn)
+- Full STT/TTS hardware soak still needed
+- External device HID/Stream Deck wiring is config-ready; OS drivers TBD
 
 ## FS-OS Integration TODO
 
