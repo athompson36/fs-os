@@ -12,9 +12,11 @@ Live view: Dashboard → **Modules** · Data: `Cursor Docs/inventories/module-st
 - [x] `module-status.json` + 14 per-module roadmaps
 - [x] Dashboard Modules page (color meters → roadmaps)
 - [x] Rewrite master external-projects integration roadmap
+- [x] Live conversation OFF by default + activation settings (PTT / MIDI / DMX learn)
+- [x] Built-in WireGuard VPN option + companion QR / invite (Remote page)
 - [ ] Doc hygiene: AmbiIRverb CURRENT_STATE, fs-dmx-pro progress, gateway CONTEXT, fs-sampler README
-- [ ] Voice & Audio dashboard UI panels
 - [ ] fs-cos-vis OSC/HTTP bridge skeleton in FS-OS
+- [ ] Companion phone app (scan QR / open fsos:// invite)
 
 ## P1 — Near term
 
@@ -23,6 +25,8 @@ Live view: Dashboard → **Modules** · Data: `Cursor Docs/inventories/module-st
 - [ ] ambi-a_ir IR catalog into Music Intelligence
 - [ ] Fix MicroFreakEditor plan (Swift, not Python/WebMIDI)
 - [ ] Artist Context questionnaire UI on dashboard
+- [ ] Optional privileged `wg-quick` apply from dashboard
+- [ ] VPN peer handshake / last-seen from `wg show`
 
 ## P2 — Medium
 

@@ -38,6 +38,9 @@
       <button class="nav-btn" data-section="modules">
         <span class="nav-icon">&#9670;</span> Modules
       </button>
+      <button class="nav-btn" data-section="remote">
+        <span class="nav-icon">&#9830;</span> Remote
+      </button>
     </div>
 
     <div class="sidebar-footer">
@@ -394,6 +397,84 @@
       {% endfor %}
     </section>
 
+    <!-- REMOTE ACCESS -->
+    <section id="remote" class="section">
+      <div class="section-header">
+        <h1>Remote Access</h1>
+        <div class="modules-header-meta">
+          <span class="section-subtitle">WireGuard VPN · off by default · companion QR / invite</span>
+          <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/workflows/remote-access-vpn.md'); return false;">Setup Guide &rarr;</a>
+        </div>
+      </div>
+
+      <div class="remote-layout">
+        <div class="card remote-card">
+          <h3 class="card-title">VPN Server</h3>
+          <p class="field-hint">Open-source WireGuard. Easy setup generates keys and configs. Enable only when you want remote companion access.</p>
+
+          <div class="toggle-row">
+            <div>
+              <label class="field-label" for="remote-vpn-enabled">VPN Enabled</label>
+              <p class="field-hint" id="remote-setup-hint">Run Easy Setup first.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="remote-vpn-enabled">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <label class="field-label">Studio Name</label>
+          <input type="text" id="remote-studio-name" class="field-inline" value="Flyover Studio">
+
+          <label class="field-label">Public Endpoint (IP or DNS)</label>
+          <input type="text" id="remote-endpoint" class="field-inline" placeholder="vpn.yourstudio.com or public IP">
+          <p class="field-hint">Required for phones off your LAN. Port-forward UDP 51820 (or your listen port).</p>
+
+          <label class="field-label">Listen Port (UDP)</label>
+          <input type="number" id="remote-listen-port" class="field-inline field-narrow" value="51820" min="1" max="65535">
+
+          <div class="remote-actions">
+            <button type="button" class="btn-primary" id="btn-remote-setup">Easy Setup</button>
+            <button type="button" class="btn-ghost" id="btn-remote-save">Save Settings</button>
+            <button type="button" class="btn-outline" id="btn-remote-hint">Show Apply Commands</button>
+          </div>
+
+          <div id="remote-status-chips" class="module-card-foot" style="border-top:none;padding-top:0.8rem;margin-top:0.8rem"></div>
+          <pre id="remote-apply-hint" class="remote-hint hidden"></pre>
+        </div>
+
+        <div class="card remote-card">
+          <h3 class="card-title">Companion Pairing</h3>
+          <p class="field-hint">Create an invite from FS-OS. Scan the QR with the companion phone app, or share the invite. Stock WireGuard apps can import the config text.</p>
+
+          <label class="field-label">Device Name</label>
+          <input type="text" id="remote-device-name" class="field-inline" value="Phone" placeholder="Phone name">
+
+          <div class="remote-actions">
+            <button type="button" class="btn-primary" id="btn-remote-invite">Create Invite + QR</button>
+          </div>
+
+          <div id="remote-qr-wrap" class="remote-qr-wrap hidden">
+            <div id="remote-qr" class="remote-qr"></div>
+            <p class="field-hint">Scan with the FS-OS companion app</p>
+            <p id="remote-invite-meta" class="binding-label"></p>
+            <details class="remote-details">
+              <summary>WireGuard config / invite URI</summary>
+              <pre id="remote-wg-conf" class="remote-hint"></pre>
+              <pre id="remote-invite-uri" class="remote-hint"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.2rem">
+        <h3 class="card-title">Paired Devices</h3>
+        <div id="remote-peers-list" class="remote-list">
+          <p class="empty-note">No companions paired yet.</p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ─── DOCUMENT VIEWER (overlay) ─── -->
@@ -556,6 +637,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

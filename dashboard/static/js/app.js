@@ -24,6 +24,9 @@ function navigateTo(sectionId) {
   if (history.replaceState) {
     history.replaceState(null, '', '#' + sectionId);
   }
+  if (sectionId === 'remote' && typeof refreshRemoteStatus === 'function') {
+    refreshRemoteStatus();
+  }
 }
 
 document.querySelectorAll('.nav-btn[data-section]').forEach(btn => {
@@ -572,3 +575,198 @@ fetch('/api/voice/status')
   .then(r => r.json())
   .then(cfg => { voiceConfig = cfg; })
   .catch(() => {});
+
+// ---------------------------------------------------------------------------
+// Remote Access (WireGuard VPN + companion QR / invite)
+// ---------------------------------------------------------------------------
+
+let remoteStatus = null;
+
+function renderRemoteStatus(status) {
+  remoteStatus = status;
+  const enabled = document.getElementById('remote-vpn-enabled');
+  const hint = document.getElementById('remote-setup-hint');
+  const chips = document.getElementById('remote-status-chips');
+  const name = document.getElementById('remote-studio-name');
+  const endpoint = document.getElementById('remote-endpoint');
+  const port = document.getElementById('remote-listen-port');
+
+  if (!enabled) return;
+
+  enabled.checked = !!status.enabled;
+  enabled.disabled = !status.setup_complete;
+  if (name && !name.dataset.dirty) name.value = status.studio_name || 'Flyover Studio';
+  if (endpoint && !endpoint.dataset.dirty) endpoint.value = status.endpoint_host || '';
+  if (port && !port.dataset.dirty) port.value = status.listen_port || 51820;
+
+  if (hint) {
+    hint.textContent = status.setup_complete
+      ? (status.enabled ? 'VPN marked enabled — apply with wg-quick on the host.' : 'Setup complete. Toggle VPN when ready.')
+      : 'Run Easy Setup first.';
+  }
+
+  if (chips) {
+    chips.innerHTML = [
+      `<span class="status-chip">setup: ${status.setup_complete ? 'ready' : 'needed'}</span>`,
+      `<span class="status-chip">vpn: ${status.enabled ? 'on' : 'off'}</span>`,
+      `<span class="status-chip">peers: ${status.peer_count || 0}</span>`,
+      `<span class="status-chip">invites: ${status.invite_count || 0}</span>`,
+      status.server_public_key
+        ? `<span class="status-chip" title="${status.server_public_key}">pubkey: ${status.server_public_key.slice(0, 8)}…</span>`
+        : '',
+    ].filter(Boolean).join('');
+  }
+
+  const list = document.getElementById('remote-peers-list');
+  if (list) {
+    const peers = status.peers || [];
+    if (!peers.length) {
+      list.innerHTML = '<p class="empty-note">No companions paired yet.</p>';
+    } else {
+      list.innerHTML = peers.map(p => `
+        <div class="remote-peer-row">
+          <span class="peer-name">${escapeHtml(p.name)}</span>
+          <span class="peer-addr">${escapeHtml(p.address)}</span>
+          <span class="status-chip">${escapeHtml(p.device_type || 'phone')}</span>
+          <button type="button" class="btn-ghost btn-sm" data-revoke-peer="${p.peer_id}">Revoke</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-revoke-peer]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await fetch('/api/remote/peer/' + btn.dataset.revokePeer + '/revoke', { method: 'POST' });
+          refreshRemoteStatus();
+        });
+      });
+    }
+  }
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+async function refreshRemoteStatus() {
+  try {
+    const resp = await fetch('/api/remote/status');
+    renderRemoteStatus(await resp.json());
+  } catch (err) {
+    console.warn('remote status failed', err);
+  }
+}
+
+async function remoteEasySetup() {
+  const body = {
+    studio_name: document.getElementById('remote-studio-name').value.trim() || 'Flyover Studio',
+    endpoint_host: document.getElementById('remote-endpoint').value.trim(),
+    listen_port: parseInt(document.getElementById('remote-listen-port').value, 10) || 51820,
+  };
+  const resp = await fetch('/api/remote/setup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await resp.json();
+  if (!data.ok) {
+    alert(data.error || 'Setup failed');
+    return;
+  }
+  delete document.getElementById('remote-studio-name').dataset.dirty;
+  delete document.getElementById('remote-endpoint').dataset.dirty;
+  delete document.getElementById('remote-listen-port').dataset.dirty;
+  renderRemoteStatus(data);
+}
+
+async function remoteSaveSettings() {
+  const body = {
+    studio_name: document.getElementById('remote-studio-name').value.trim(),
+    endpoint_host: document.getElementById('remote-endpoint').value.trim(),
+    listen_port: parseInt(document.getElementById('remote-listen-port').value, 10) || 51820,
+  };
+  const resp = await fetch('/api/remote/settings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  renderRemoteStatus(await resp.json());
+}
+
+async function remoteToggleEnabled() {
+  const enabled = document.getElementById('remote-vpn-enabled').checked;
+  const resp = await fetch('/api/remote/enable', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled }),
+  });
+  const data = await resp.json();
+  if (!data.ok) {
+    alert(data.error || 'Could not toggle VPN');
+    document.getElementById('remote-vpn-enabled').checked = false;
+    return;
+  }
+  renderRemoteStatus(data);
+}
+
+async function showApplyHint() {
+  const pre = document.getElementById('remote-apply-hint');
+  const resp = await fetch('/api/remote/apply-hint');
+  const data = await resp.json();
+  pre.textContent = (data.commands || []).join('\n');
+  pre.classList.remove('hidden');
+}
+
+async function createCompanionInvite() {
+  if (!remoteStatus || !remoteStatus.setup_complete) {
+    alert('Run Easy Setup before creating an invite.');
+    return;
+  }
+  const device_name = document.getElementById('remote-device-name').value.trim() || 'Phone';
+  const resp = await fetch('/api/remote/invite', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ device_name, device_type: 'phone' }),
+  });
+  const data = await resp.json();
+  if (!data.ok) {
+    alert(data.error || 'Invite failed');
+    return;
+  }
+
+  const wrap = document.getElementById('remote-qr-wrap');
+  const qrEl = document.getElementById('remote-qr');
+  wrap.classList.remove('hidden');
+  qrEl.innerHTML = '';
+
+  const payload = data.qr_payload || data.invite_uri;
+  if (typeof QRCode !== 'undefined') {
+    QRCode.toCanvas(payload, { width: 220, margin: 1 }, (err, canvas) => {
+      if (err) {
+        qrEl.textContent = 'QR error — use invite URI below';
+        return;
+      }
+      qrEl.appendChild(canvas);
+    });
+  } else {
+    qrEl.textContent = 'QR library unavailable — use invite URI below';
+  }
+
+  document.getElementById('remote-invite-meta').textContent =
+    `${device_name} · expires ${data.invite?.expires_at || ''}`;
+  document.getElementById('remote-wg-conf').textContent = data.wireguard_config || '';
+  document.getElementById('remote-invite-uri').textContent = data.invite_uri || '';
+  refreshRemoteStatus();
+}
+
+['remote-studio-name', 'remote-endpoint', 'remote-listen-port'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', () => { el.dataset.dirty = '1'; });
+});
+
+document.getElementById('btn-remote-setup')?.addEventListener('click', remoteEasySetup);
+document.getElementById('btn-remote-save')?.addEventListener('click', remoteSaveSettings);
+document.getElementById('btn-remote-hint')?.addEventListener('click', showApplyHint);
+document.getElementById('btn-remote-invite')?.addEventListener('click', createCompanionInvite);
+document.getElementById('remote-vpn-enabled')?.addEventListener('change', remoteToggleEnabled);
+
+refreshRemoteStatus();

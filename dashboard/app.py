@@ -471,6 +471,112 @@ def api_voice_dmx_ingest():
 
 
 # ---------------------------------------------------------------------------
+# Remote Access — WireGuard VPN + companion pairing (OFF by default)
+# ---------------------------------------------------------------------------
+
+_remote_manager = None
+
+
+def get_remote_manager():
+    global _remote_manager
+    if _remote_manager is not None:
+        return _remote_manager
+    import sys
+    tools_path = PROJECT_ROOT / 'tools' / 'remote-access'
+    if str(tools_path) not in sys.path:
+        sys.path.insert(0, str(tools_path))
+    from remote_access import RemoteAccessManager
+    state_path = PROJECT_ROOT / 'Cursor Docs' / 'config' / 'remote-access.json'
+    _remote_manager = RemoteAccessManager(state_path=state_path, project_root=PROJECT_ROOT)
+    return _remote_manager
+
+
+@app.route('/api/remote/status')
+def api_remote_status():
+    return jsonify(get_remote_manager().status())
+
+
+@app.route('/api/remote/setup', methods=['POST'])
+def api_remote_setup():
+    data = request.get_json(silent=True) or {}
+    try:
+        status = get_remote_manager().easy_setup(
+            studio_name=data.get('studio_name', 'Flyover Studio'),
+            endpoint_host=data.get('endpoint_host', ''),
+            listen_port=int(data.get('listen_port', 51820)),
+            api_port=int(data.get('api_port', 5050)),
+        )
+        return jsonify({'ok': True, **status})
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/remote/enable', methods=['POST'])
+def api_remote_enable():
+    data = request.get_json(silent=True) or {}
+    try:
+        status = get_remote_manager().set_enabled(bool(data.get('enabled', False)))
+        return jsonify({'ok': True, **status})
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/remote/settings', methods=['POST'])
+def api_remote_settings():
+    data = request.get_json(silent=True) or {}
+    return jsonify({'ok': True, **get_remote_manager().update_settings(data)})
+
+
+@app.route('/api/remote/invite', methods=['POST'])
+def api_remote_invite():
+    data = request.get_json(silent=True) or {}
+    try:
+        result = get_remote_manager().create_companion_invite(
+            device_name=data.get('device_name', 'Phone'),
+            device_type=data.get('device_type', 'phone'),
+            ttl_hours=int(data.get('ttl_hours', 72)),
+        )
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/remote/invite/<invite_id>')
+def api_remote_invite_get(invite_id):
+    try:
+        return jsonify(get_remote_manager().get_invite_qr(invite_id))
+    except KeyError:
+        return jsonify({'ok': False, 'error': 'Invite not found'}), 404
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)}), 400
+
+
+@app.route('/api/remote/invite/<invite_id>/revoke', methods=['POST'])
+def api_remote_invite_revoke(invite_id):
+    return jsonify({'ok': True, **get_remote_manager().revoke_invite(invite_id)})
+
+
+@app.route('/api/remote/peer/<peer_id>/revoke', methods=['POST'])
+def api_remote_peer_revoke(peer_id):
+    return jsonify({'ok': True, **get_remote_manager().revoke_peer(peer_id)})
+
+
+@app.route('/api/remote/pair', methods=['POST'])
+def api_remote_pair():
+    """Companion app redeems an invite token after QR / invite accept."""
+    data = request.get_json(silent=True) or {}
+    token = data.get('invite_token') or data.get('token') or ''
+    result = get_remote_manager().redeem_invite(token, data.get('device'))
+    code = 200 if result.get('ok') else 400
+    return jsonify(result), code
+
+
+@app.route('/api/remote/apply-hint')
+def api_remote_apply_hint():
+    return jsonify(get_remote_manager().apply_hint())
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 

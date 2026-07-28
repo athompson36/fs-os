@@ -229,16 +229,33 @@
       "display_name": "Voice & Audio Interaction",
       "category": "FS-OS Core",
       "maturity": "early",
-      "code_completion": 70,
+      "code_completion": 75,
       "docs_completion": 90,
-      "integration": 40,
+      "integration": 65,
       "docs_status": "current",
       "context_status": "current",
-      "test_status": "missing",
+      "test_status": "present",
       "roadmap": "Cursor Docs/roadmaps/modules/voice-audio.md",
-      "source_roadmap": "Cursor Docs/workflows/voice-audio-interaction.md",
+      "source_roadmap": "Cursor Docs/workflows/live-conversation-activation.md",
       "tech": "Python · in-repo",
-      "key_gaps": ["No dashboard UI yet", "Hardware-dependent testing", "No automated tests"]
+      "key_gaps": ["Hardware soak for STT/TTS", "External HID drivers TBD"]
+    },
+    {
+      "id": "remote-access",
+      "name": "remote-access",
+      "display_name": "Remote Access (WireGuard VPN)",
+      "category": "FS-OS Core",
+      "maturity": "early",
+      "code_completion": 55,
+      "docs_completion": 80,
+      "integration": 70,
+      "docs_status": "current",
+      "context_status": "current",
+      "test_status": "present",
+      "roadmap": "Cursor Docs/roadmaps/modules/remote-access.md",
+      "source_roadmap": "Cursor Docs/workflows/remote-access-vpn.md",
+      "tech": "Python + WireGuard · Dashboard",
+      "key_gaps": ["Companion phone app not built yet", "Privileged wg-quick apply is manual", "Handshake status UI TBD"]
     }
   ]
 }
