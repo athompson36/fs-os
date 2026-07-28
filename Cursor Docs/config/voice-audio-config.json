@@ -1,0 +1,57 @@
+{
+  "live_conversation_enabled": false,
+  "voice_enabled": false,
+  "audio_capture_enabled": false,
+  "activation": {
+    "wake_name": {
+      "enabled": false,
+      "name": "Studio",
+      "require_exact": false,
+      "description": "Natural conversation when the agent hears the selected name"
+    },
+    "push_to_talk": {
+      "enabled": true,
+      "hold_to_talk": true,
+      "description": "Hold the dashboard Push-to-Talk button to speak"
+    },
+    "keyboard_shortcut": {
+      "enabled": false,
+      "shortcut": "Ctrl+Shift+Space",
+      "hold_to_talk": true,
+      "description": "Keyboard shortcut to talk (hold or toggle)"
+    },
+    "external_input": {
+      "enabled": false,
+      "device_type": "none",
+      "device_id": "",
+      "button_index": 0,
+      "description": "Common external controllers (footswitch, Stream Deck, gamepad, HID)"
+    },
+    "midi": {
+      "enabled": false,
+      "learn_mode": false,
+      "binding": null,
+      "description": "MIDI note/CC/PC with MIDI Learn"
+    },
+    "dmx": {
+      "enabled": false,
+      "learn_mode": false,
+      "binding": null,
+      "description": "DMX channel trigger with Learn"
+    }
+  },
+  "audio_source": "microphone",
+  "stt_engine": "google",
+  "tts_engine": "pyttsx3",
+  "preferred_voice": null,
+  "microphone_device": null,
+  "output_device": null,
+  "save_recordings": true,
+  "save_conversations": true,
+  "personalized_feedback": true,
+  "real_time_analysis": true,
+  "feedback_verbosity": "normal",
+  "use_wake_word": false,
+  "wake_word": "Studio",
+  "continuous_listening": false
+}

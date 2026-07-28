@@ -35,6 +35,15 @@
       <button class="nav-btn" data-section="documents">
         <span class="nav-icon">&#9776;</span> Documents
       </button>
+      <button class="nav-btn" data-section="modules">
+        <span class="nav-icon">&#9670;</span> Modules
+      </button>
+      <button class="nav-btn" data-section="remote">
+        <span class="nav-icon">&#9830;</span> Remote
+      </button>
+      <button class="nav-btn" data-section="studio-ops">
+        <span class="nav-icon">&#9744;</span> Studio Ops
+      </button>
     </div>
 
     <div class="sidebar-footer">
@@ -78,6 +87,11 @@
           <span class="stat-label">MIDI Ch</span>
           <span class="stat-detail">assigned</span>
         </div>
+        <div class="stat-card" onclick="navigateTo('modules')" style="cursor:pointer" title="Open Modules tracker">
+          <span class="stat-value">{{ stats.avg_integration }}%</span>
+          <span class="stat-label">Modules</span>
+          <span class="stat-detail">{{ stats.modules }} tracked · avg integration</span>
+        </div>
       </div>
 
       <div class="overview-grid">
@@ -109,6 +123,8 @@
             <li><a href="#" onclick="viewDoc('Cursor Docs/workflows/zynthian-joue-midi-setup.md'); return false;">Zynthian + Joue Setup</a></li>
             <li><a href="#" onclick="viewDoc('Cursor Docs/workflows/guitar-pro-8-midi-export.md'); return false;">Guitar Pro MIDI Export</a></li>
             <li><a href="#" onclick="viewDoc('Cursor Docs/context/plugin-ecosystem.md'); return false;">Plugin Ecosystem</a></li>
+            <li><a href="#" onclick="navigateTo('modules'); return false;">Module Progress Tracker</a></li>
+            <li><a href="#" onclick="viewDoc('Cursor Docs/roadmaps/fs-os-external-projects-integration.md'); return false;">External Projects Roadmap</a></li>
           </ul>
         </div>
 
@@ -293,6 +309,252 @@
       {% endfor %}
     </section>
 
+    <!-- MODULES -->
+    <section id="modules" class="section">
+      <div class="section-header">
+        <h1>Modules</h1>
+        <div class="modules-header-meta">
+          <span class="section-subtitle">Audit {{ module_status.updated or '—' }} · click a meter for roadmap</span>
+          <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/audits/external-projects/full-audit-2026-07-28.md'); return false;">Full Audit &rarr;</a>
+          <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/roadmaps/fs-os-external-projects-integration.md'); return false;">Master Roadmap &rarr;</a>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-value">{{ module_status.averages.count }}</span>
+          <span class="stat-label">Tracked</span>
+          <span class="stat-detail">modules</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value meter-text-{{ 'high' if module_status.averages.code >= 67 else ('mid' if module_status.averages.code >= 34 else 'low') }}">{{ module_status.averages.code }}%</span>
+          <span class="stat-label">Avg Code</span>
+          <span class="stat-detail">completion</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value meter-text-{{ 'high' if module_status.averages.docs >= 67 else ('mid' if module_status.averages.docs >= 34 else 'low') }}">{{ module_status.averages.docs }}%</span>
+          <span class="stat-label">Avg Docs</span>
+          <span class="stat-detail">completion</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value meter-text-{{ 'high' if module_status.averages.integration >= 67 else ('mid' if module_status.averages.integration >= 34 else 'low') }}">{{ module_status.averages.integration }}%</span>
+          <span class="stat-label">Avg Integration</span>
+          <span class="stat-detail">into FS-OS</span>
+        </div>
+      </div>
+
+      <div class="meter-legend">
+        <span class="legend-item"><i class="legend-swatch level-high"></i> 67–100%</span>
+        <span class="legend-item"><i class="legend-swatch level-mid"></i> 34–66%</span>
+        <span class="legend-item"><i class="legend-swatch level-low"></i> 0–33%</span>
+      </div>
+
+      {% for category, mods in module_status.by_category.items() %}
+      <div class="module-category">
+        <h3 class="cat-title">{{ category }}</h3>
+        <div class="modules-grid">
+          {% for mod in mods %}
+          <article class="module-card" data-module="{{ mod.id }}">
+            <header class="module-card-head">
+              <div>
+                <h4 class="module-name">{{ mod.display_name }}</h4>
+                <p class="module-tech">{{ mod.tech }}</p>
+              </div>
+              <span class="maturity-pill maturity-{{ mod.maturity | replace('-', '') }}">{{ mod.maturity }}</span>
+            </header>
+
+            <button type="button" class="meter-row" title="Open roadmap" onclick="viewDoc('{{ mod.roadmap }}')">
+              <span class="meter-label">Code</span>
+              <div class="meter-track" role="meter" aria-valuenow="{{ mod.code_completion }}" aria-valuemin="0" aria-valuemax="100" aria-label="Code completion {{ mod.code_completion }} percent">
+                <div class="meter-fill level-{{ mod.code_completion_level }}" style="width: {{ mod.code_completion }}%"></div>
+              </div>
+              <span class="meter-pct meter-text-{{ mod.code_completion_level }}">{{ mod.code_completion }}%</span>
+            </button>
+
+            <button type="button" class="meter-row" title="Open roadmap" onclick="viewDoc('{{ mod.roadmap }}')">
+              <span class="meter-label">Docs</span>
+              <div class="meter-track" role="meter" aria-valuenow="{{ mod.docs_completion }}" aria-valuemin="0" aria-valuemax="100" aria-label="Docs completion {{ mod.docs_completion }} percent">
+                <div class="meter-fill level-{{ mod.docs_completion_level }}" style="width: {{ mod.docs_completion }}%"></div>
+              </div>
+              <span class="meter-pct meter-text-{{ mod.docs_completion_level }}">{{ mod.docs_completion }}%</span>
+            </button>
+
+            <button type="button" class="meter-row meter-row-primary" title="Open roadmap" onclick="viewDoc('{{ mod.roadmap }}')">
+              <span class="meter-label">Integration</span>
+              <div class="meter-track" role="meter" aria-valuenow="{{ mod.integration }}" aria-valuemin="0" aria-valuemax="100" aria-label="FS-OS integration {{ mod.integration }} percent">
+                <div class="meter-fill level-{{ mod.integration_level }}" style="width: {{ mod.integration }}%"></div>
+              </div>
+              <span class="meter-pct meter-text-{{ mod.integration_level }}">{{ mod.integration }}%</span>
+            </button>
+
+            <footer class="module-card-foot">
+              <span class="status-chip">docs: {{ mod.docs_status }}</span>
+              <span class="status-chip">ctx: {{ mod.context_status }}</span>
+              <span class="status-chip">tests: {{ mod.test_status }}</span>
+              <a href="#" class="action-link" onclick="viewDoc('{{ mod.roadmap }}'); return false;">Roadmap &rarr;</a>
+            </footer>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <!-- REMOTE ACCESS -->
+    <section id="remote" class="section">
+      <div class="section-header">
+        <h1>Remote Access</h1>
+        <div class="modules-header-meta">
+          <span class="section-subtitle">WireGuard VPN · off by default · companion QR / invite</span>
+          <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/workflows/remote-access-vpn.md'); return false;">Setup Guide &rarr;</a>
+        </div>
+      </div>
+
+      <div class="remote-layout">
+        <div class="card remote-card">
+          <h3 class="card-title">VPN Server</h3>
+          <p class="field-hint">Open-source WireGuard. Easy setup generates keys and configs. Enable only when you want remote companion access.</p>
+
+          <div class="toggle-row">
+            <div>
+              <label class="field-label" for="remote-vpn-enabled">VPN Enabled</label>
+              <p class="field-hint" id="remote-setup-hint">Run Easy Setup first.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="remote-vpn-enabled">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <label class="field-label">Studio Name</label>
+          <input type="text" id="remote-studio-name" class="field-inline" value="Flyover Studio">
+
+          <label class="field-label">Public Endpoint (IP or DNS)</label>
+          <input type="text" id="remote-endpoint" class="field-inline" placeholder="vpn.yourstudio.com or public IP">
+          <p class="field-hint">Required for phones off your LAN. Port-forward UDP 51820 (or your listen port).</p>
+
+          <label class="field-label">Listen Port (UDP)</label>
+          <input type="number" id="remote-listen-port" class="field-inline field-narrow" value="51820" min="1" max="65535">
+
+          <div class="remote-actions">
+            <button type="button" class="btn-primary" id="btn-remote-setup">Easy Setup</button>
+            <button type="button" class="btn-ghost" id="btn-remote-save">Save Settings</button>
+            <button type="button" class="btn-outline" id="btn-remote-hint">Show Apply Commands</button>
+          </div>
+
+          <div id="remote-status-chips" class="module-card-foot" style="border-top:none;padding-top:0.8rem;margin-top:0.8rem"></div>
+          <pre id="remote-apply-hint" class="remote-hint hidden"></pre>
+        </div>
+
+        <div class="card remote-card">
+          <h3 class="card-title">Companion Pairing</h3>
+          <p class="field-hint">Create an invite from FS-OS. Scan the QR with the companion phone app, or share the invite. Stock WireGuard apps can import the config text.</p>
+
+          <label class="field-label">Device Name</label>
+          <input type="text" id="remote-device-name" class="field-inline" value="Phone" placeholder="Phone name">
+
+          <div class="remote-actions">
+            <button type="button" class="btn-primary" id="btn-remote-invite">Create Invite + QR</button>
+          </div>
+
+          <div id="remote-qr-wrap" class="remote-qr-wrap hidden">
+            <div id="remote-qr" class="remote-qr"></div>
+            <p class="field-hint">Scan with the FS-OS companion app</p>
+            <p id="remote-invite-meta" class="binding-label"></p>
+            <details class="remote-details">
+              <summary>WireGuard config / invite URI</summary>
+              <pre id="remote-wg-conf" class="remote-hint"></pre>
+              <pre id="remote-invite-uri" class="remote-hint"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.2rem">
+        <h3 class="card-title">Paired Devices</h3>
+        <div id="remote-peers-list" class="remote-list">
+          <p class="empty-note">No companions paired yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDIO OPS (Service Department → studio) -->
+    <section id="studio-ops" class="section">
+      <div class="section-header">
+        <h1>Studio Ops</h1>
+        <div class="modules-header-meta">
+          <span class="section-subtitle">Clients · sessions · quotes · invoices — AI proposes, you approve</span>
+          <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/workflows/studio-service-ops.md'); return false;">Workflow &rarr;</a>
+        </div>
+      </div>
+
+      <div class="stats-row" id="studio-ops-stats">
+        <div class="stat-card"><div class="stat-value" id="so-clients">—</div><div class="stat-label">Clients</div></div>
+        <div class="stat-card"><div class="stat-value" id="so-sessions">—</div><div class="stat-label">Open Sessions</div></div>
+        <div class="stat-card"><div class="stat-value" id="so-quotes">—</div><div class="stat-label">Draft Quotes</div></div>
+        <div class="stat-card"><div class="stat-value" id="so-invoices">—</div><div class="stat-label">Open Invoices</div></div>
+        <div class="stat-card"><div class="stat-value" id="so-compliance">—</div><div class="stat-label">Compliance</div></div>
+      </div>
+
+      <div class="remote-layout" style="margin-top:1.2rem">
+        <div class="card remote-card">
+          <h3 class="card-title">New Client</h3>
+          <label class="field-label">Name</label>
+          <input type="text" id="so-client-name" class="field-inline" placeholder="Artist / band / label">
+          <label class="field-label">Email</label>
+          <input type="email" id="so-client-email" class="field-inline" placeholder="billing@example.com">
+          <label class="field-label">Phone</label>
+          <input type="text" id="so-client-phone" class="field-inline" placeholder="">
+          <div class="remote-actions">
+            <button type="button" class="btn-primary" id="btn-so-client">Add Client</button>
+          </div>
+        </div>
+
+        <div class="card remote-card">
+          <h3 class="card-title">New Session</h3>
+          <label class="field-label">Client</label>
+          <select id="so-session-client" class="field-inline"></select>
+          <label class="field-label">Title</label>
+          <input type="text" id="so-session-title" class="field-inline" placeholder="Tracking — song name">
+          <label class="field-label">Type</label>
+          <select id="so-session-type" class="field-inline">
+            <option value="tracking">tracking</option>
+            <option value="vocal">vocal</option>
+            <option value="overdub">overdub</option>
+            <option value="mix">mix</option>
+            <option value="master">master</option>
+            <option value="rehearsal">rehearsal</option>
+            <option value="writing">writing</option>
+            <option value="production">production</option>
+            <option value="remote">remote</option>
+            <option value="other">other</option>
+          </select>
+          <label class="field-label">Room</label>
+          <select id="so-session-room" class="field-inline"></select>
+          <div class="remote-actions">
+            <button type="button" class="btn-primary" id="btn-so-session">Book Inquiry</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="remote-layout" style="margin-top:1.2rem">
+        <div class="card remote-card">
+          <h3 class="card-title">Recent Sessions</h3>
+          <div id="so-sessions-list" class="remote-list"><p class="empty-note">Loading…</p></div>
+        </div>
+        <div class="card remote-card">
+          <h3 class="card-title">Pending Approvals</h3>
+          <p class="field-hint">Quotes and invoices stay draft until you approve.</p>
+          <div id="so-approvals-list" class="remote-list"><p class="empty-note">None pending.</p></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.2rem">
+        <h3 class="card-title">Compliance Due</h3>
+        <div id="so-compliance-list" class="remote-list"><p class="empty-note">None open.</p></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ─── DOCUMENT VIEWER (overlay) ─── -->
@@ -308,12 +570,22 @@
   <aside id="chat-panel" class="chat-panel hidden">
     <div class="chat-chrome">
       <h3>Studio Assistant</h3>
-      <button class="chat-close" onclick="toggleChat()">&times;</button>
+      <div class="chat-chrome-actions">
+        <span id="voice-status-pill" class="voice-status-pill voice-off" title="Live conversation status">Voice Off</span>
+        <button class="chat-close" onclick="toggleChat()">&times;</button>
+      </div>
     </div>
     <div id="chat-messages" class="chat-messages">
       <div class="chat-system">
         <p>I have full context on your studio: equipment, MIDI routing, projects, workflows, and documentation. Ask me anything.</p>
+        <p class="chat-system-note">Live conversation is <strong>off by default</strong>. Enable it in Settings and use Push-to-Talk, wake name, shortcut, MIDI, or DMX.</p>
       </div>
+    </div>
+    <div class="chat-controls">
+      <button type="button" id="btn-ptt" class="btn-ptt" disabled
+        title="Hold to talk (enable Live Conversation + Push-to-Talk in Settings)">
+        Hold to Talk
+      </button>
     </div>
     <form id="chat-form" class="chat-input-wrap" onsubmit="return false;">
       <input type="text" id="chat-input" placeholder="Ask about your studio..." autocomplete="off">
@@ -323,18 +595,119 @@
 
   <!-- ─── SETTINGS MODAL ─── -->
   <div id="settings-overlay" class="modal-overlay hidden" onclick="closeSettings()">
-    <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal modal-wide" onclick="event.stopPropagation()">
       <h3>Settings</h3>
 
-      <label class="field-label">LLM Provider</label>
-      <select id="llm-provider">
-        <option value="openai">OpenAI (GPT-4o)</option>
-        <option value="anthropic">Anthropic (Claude)</option>
-      </select>
+      <div class="settings-tabs">
+        <button type="button" class="settings-tab active" data-tab="llm">Assistant</button>
+        <button type="button" class="settings-tab" data-tab="voice">Live Conversation</button>
+      </div>
 
-      <label class="field-label">API Key</label>
-      <input type="password" id="api-key-input" placeholder="sk-...">
-      <p class="field-hint">Stored in your browser only. Never sent anywhere except the provider you selected.</p>
+      <div id="settings-tab-llm" class="settings-pane active">
+        <label class="field-label">LLM Provider</label>
+        <select id="llm-provider">
+          <option value="openai">OpenAI (GPT-4o)</option>
+          <option value="anthropic">Anthropic (Claude)</option>
+        </select>
+
+        <label class="field-label">API Key</label>
+        <input type="password" id="api-key-input" placeholder="sk-...">
+        <p class="field-hint">Stored in your browser only. Never sent anywhere except the provider you selected.</p>
+      </div>
+
+      <div id="settings-tab-voice" class="settings-pane">
+        <div class="toggle-row">
+          <div>
+            <label class="field-label" for="live-conversation-toggle">Live Conversation</label>
+            <p class="field-hint">Master switch. Off by default — the agent will not listen until you enable this and at least one activation mode.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="live-conversation-toggle">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <fieldset class="activation-fieldset" id="activation-fieldset" disabled>
+          <legend>Activation Modes</legend>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-wake-name">
+              <span>Natural conversation via name</span>
+            </label>
+            <input type="text" id="wake-name-input" class="field-inline" placeholder="Name the agent listens for" value="Studio">
+            <p class="field-hint">Say the name to start a back-and-forth conversation.</p>
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-ptt" checked>
+              <span>Push-to-Talk (dashboard button)</span>
+            </label>
+            <label class="check-row sub">
+              <input type="checkbox" id="ptt-hold" checked>
+              <span>Hold to talk (uncheck for toggle)</span>
+            </label>
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-shortcut">
+              <span>Keyboard shortcut</span>
+            </label>
+            <input type="text" id="shortcut-input" class="field-inline" value="Ctrl+Shift+Space" placeholder="e.g. Ctrl+Shift+Space">
+            <button type="button" class="btn-ghost btn-sm" id="btn-capture-shortcut">Capture next key</button>
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-external">
+              <span>External input device</span>
+            </label>
+            <select id="external-device-type">
+              <option value="none">None</option>
+              <option value="footswitch">USB / MIDI Footswitch</option>
+              <option value="streamdeck">Elgato Stream Deck</option>
+              <option value="gamepad">Gamepad / Controller</option>
+              <option value="hid_button">Generic HID Button</option>
+              <option value="custom">Custom Device ID</option>
+            </select>
+            <input type="text" id="external-device-id" class="field-inline" placeholder="Device ID (optional)">
+            <input type="number" id="external-button-index" class="field-inline field-narrow" min="0" value="0" title="Button index">
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-midi">
+              <span>MIDI trigger</span>
+            </label>
+            <div class="learn-row">
+              <button type="button" class="btn-outline btn-sm" id="btn-midi-learn">MIDI Learn</button>
+              <span id="midi-binding-label" class="binding-label">No binding</span>
+            </div>
+            <p class="field-hint">Arm Learn, then press a note/CC on your controller.</p>
+          </div>
+
+          <div class="activation-block">
+            <label class="check-row">
+              <input type="checkbox" id="act-dmx">
+              <span>DMX trigger</span>
+            </label>
+            <div class="learn-row">
+              <button type="button" class="btn-outline btn-sm" id="btn-dmx-learn">DMX Learn</button>
+              <span id="dmx-binding-label" class="binding-label">No binding</span>
+            </div>
+            <p class="field-hint">Arm Learn, then raise a DMX channel (largest rising edge is captured).</p>
+          </div>
+        </fieldset>
+
+        <label class="field-label">Audio Source</label>
+        <select id="voice-audio-source">
+          <option value="microphone">Microphone</option>
+          <option value="output">Computer audio output</option>
+          <option value="both">Both</option>
+        </select>
+      </div>
 
       <div class="modal-actions">
         <button onclick="saveSettings()" class="btn-primary">Save</button>
@@ -344,6 +717,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
