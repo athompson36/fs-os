@@ -7,6 +7,7 @@ from typing import Optional
 from ..models.records import TrackRecord, TempoPoint
 from .base import DJLibraryAdapter
 from .traktor_parser import TraktorCollectionParser, TraktorCollectionDiff, TraktorTrack
+from .traktor_exporter import TraktorCollectionExporter, CollectionExportPreview
 
 
 class TraktorAdapter(DJLibraryAdapter):
@@ -122,8 +123,6 @@ class TraktorAdapter(DJLibraryAdapter):
     ) -> Path:
         """Export track records to Traktor collection.nml format.
         
-        Phase 3 feature: Generate collection.nml from TrackRecords.
-        
         Args:
             tracks: TrackRecords to export
             output: Output collection.nml path
@@ -132,10 +131,67 @@ class TraktorAdapter(DJLibraryAdapter):
         Returns:
             Path to exported collection.nml
         """
-        raise NotImplementedError(
-            "Traktor collection.nml export not yet implemented (Phase 3). "
-            "Requires XML generation with Traktor-specific schema compliance."
-        )
+        exporter = TraktorCollectionExporter()
+        return exporter.export(tracks, output, preserve_metadata)
+    
+    def export_with_backup(
+        self,
+        tracks: list[TrackRecord],
+        output: Path,
+        backup_dir: Optional[Path] = None,
+        preserve_metadata: bool = True
+    ) -> tuple[Path, Optional[Path]]:
+        """Export collection with automatic backup of existing file.
+        
+        Args:
+            tracks: TrackRecords to export
+            output: Output collection.nml path
+            backup_dir: Backup directory (defaults to output.parent / 'backups')
+            preserve_metadata: If True, preserve Traktor-specific metadata
+            
+        Returns:
+            Tuple of (exported_path, backup_path)
+        """
+        exporter = TraktorCollectionExporter()
+        return exporter.export_with_backup(tracks, output, backup_dir, preserve_metadata)
+    
+    def preview_export(
+        self,
+        tracks: list[TrackRecord],
+        preserve_metadata: bool = True
+    ) -> str:
+        """Preview export as XML string without writing to file.
+        
+        Args:
+            tracks: TrackRecords to export
+            preserve_metadata: If True, preserve Traktor-specific metadata
+            
+        Returns:
+            XML string of collection.nml
+        """
+        exporter = TraktorCollectionExporter()
+        return exporter.preview_export(tracks, preserve_metadata)
+    
+    def preview_changes(
+        self,
+        original_collection: Path,
+        new_tracks: list[TrackRecord]
+    ) -> dict:
+        """Preview changes before exporting over existing collection.
+        
+        Args:
+            original_collection: Path to original collection.nml
+            new_tracks: New TrackRecords to be exported
+            
+        Returns:
+            Dict with change summary and details
+        """
+        # Parse original collection
+        original_tracks = self.parse_collection(original_collection)
+        
+        # Preview changes
+        previewer = CollectionExportPreview()
+        return previewer.preview_changes(original_tracks, new_tracks)
     
     def diff_collections(
         self,
