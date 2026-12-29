@@ -1,340 +1,281 @@
-"""Flyover Studio OS — Dashboard
+"""Flyover Studio OS — Dashboard v2
 
-Local web application for managing the Flyover Studios ecosystem.
-Run with: python app.py  (or use launch.sh for automatic venv setup)
+Local multi-tab web application for managing the Flyover Studios ecosystem:
+  - Option A: Studio Console (Rack & Signal Deck)
+  - Option B: Mission Control (Bento Cockpit + Cmd+K Agent + Rig Builder)
+  - Option C: Visual Patchbay (Interactive 3-Layer SVG Topology + Inspector)
+  - Dedicated NeuralMix & Plugins, MCP & Maestro Hub, Equipment & MIDI,
+    and Projects & Documents tabs.
+
+Run with: python dashboard/app.py  (or use launch.sh / launch.ps1)
 """
 
-import os
-import re
-import json
-from pathlib import Path
-from datetime import datetime
+from __future__ import annotations
 
-from flask import Flask, render_template, jsonify, request
-import markdown as md_lib
+import json
+import os
+import urllib.error
+import urllib.request
+
+from flask import Flask, jsonify, render_template, request
+
+from mcp_bridge import get_mcp_status, invoke_mcp_tool
+from studio_data import (
+    audit_studio_integrity,
+    get_compact_studio_context,
+    get_equipment,
+    get_midi_channels,
+    get_plugins,
+    get_projects,
+    get_software,
+    load_markdown,
+    preview_daw_rig,
+    render_markdown,
+    scan_documents,
+)
 
 app = Flask(__name__)
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-
-def strip_md(text):
-    """Remove markdown bold/italic/code markers for plain display."""
-    text = re.sub(r'\*\*(.+?)\*\*', r'\1', text)
-    text = re.sub(r'\*(.+?)\*', r'\1', text)
-    text = re.sub(r'`(.+?)`', r'\1', text)
-    return text.strip()
 
 
-def load_markdown(rel_path):
-    full = PROJECT_ROOT / rel_path
-    if full.is_file():
-        return full.read_text(encoding='utf-8', errors='replace')
-    return None
+def _build_studio_payload(probe_mcp: bool = False) -> dict:
+    equipment = get_equipment()
+    software = get_software()
+    projects = get_projects()
+    documents = scan_documents()
+    midi_channels = get_midi_channels()
+    plugins = get_plugins()
+    integrity = audit_studio_integrity()
+    mcp = get_mcp_status(probe_live=probe_mcp)
 
+    total_songs = sum(len(p["songs"]) for p in projects)
+    total_docs = sum(len(dl) for dl in documents.values())
+    active_hw = sum(1 for e in equipment if "Active" in e.get("Status", ""))
 
-def render_markdown(text):
-    return md_lib.markdown(text, extensions=['tables', 'fenced_code', 'toc'])
+    stats = {
+        "equipment": len(equipment),
+        "active_hw": active_hw,
+        "software": len(software),
+        "songs": total_songs,
+        "artists": len(projects),
+        "documents": total_docs,
+        "doc_categories": len(documents),
+        "midi_channels": len(midi_channels),
+        "neuralmix_juce": plugins["counts"]["neuralmix_juce"],
+        "neuralmix_bundles": plugins["counts"]["neuralmix_bundles"],
+        "neuralmix_builtin": plugins["counts"]["neuralmix_builtin_dsp"],
+        "total_plugins": plugins["counts"]["total_ecosystem"],
+        "mcp_servers": mcp["total_count"],
+        "mcp_online": mcp["online_count"],
+    }
 
-
-def parse_md_table(text):
-    """Parse a markdown table into a list of dicts. Skips header separator."""
-    lines = [l.strip() for l in text.splitlines() if l.strip().startswith('|')]
-    if len(lines) < 3:
-        return []
-    headers = [h.strip() for h in lines[0].split('|')[1:-1]]
-    rows = []
-    for line in lines[2:]:
-        cells = [c.strip() for c in line.split('|')[1:-1]]
-        if len(cells) == len(headers):
-            rows.append({h: strip_md(c) for h, c in zip(headers, cells)})
-    return rows
-
-
-# ---------------------------------------------------------------------------
-# Data loaders (read from project markdown files)
-# ---------------------------------------------------------------------------
-
-def scan_documents():
-    docs_root = PROJECT_ROOT / 'Cursor Docs'
-    result = {}
-    if not docs_root.is_dir():
-        return result
-    for md in sorted(docs_root.rglob('*.md')):
-        rel = md.relative_to(PROJECT_ROOT)
-        p = rel.parts
-        if len(p) >= 4 and p[0] == 'Cursor Docs' and p[1] == 'context' and p[2] == 'rules':
-            category = 'rules'
-        elif len(p) > 2:
-            category = p[1]
-        else:
-            category = 'root'
-        result.setdefault(category, []).append({
-            'name': md.stem.replace('-', ' ').replace('_', ' ').title(),
-            'path': str(rel),
-            'filename': md.name,
-            'modified': datetime.fromtimestamp(md.stat().st_mtime).strftime('%Y-%m-%d'),
-        })
-    return result
-
-
-def get_equipment():
-    text = load_markdown('Cursor Docs/inventories/hardware-inventory.md')
-    return parse_md_table(text) if text else []
-
-
-def get_software():
-    text = load_markdown('Cursor Docs/inventories/software-inventory.md')
-    return parse_md_table(text) if text else []
-
-
-def get_projects():
-    projects_dir = PROJECT_ROOT / 'Projects'
-    result = []
-    if not projects_dir.is_dir():
-        return result
-    for d in sorted(projects_dir.iterdir()):
-        if not d.is_dir() or d.name.startswith('.'):
-            continue
-        songs = []
-        for sub in sorted(d.iterdir()):
-            if not sub.is_dir() or sub.name.startswith('.'):
-                continue
-            ctx_files = list(sub.glob('*context*.md'))
-            scratch = (sub / 'scratch').is_dir()
-            songs.append({
-                'name': sub.name,
-                'has_context': bool(ctx_files),
-                'has_scratch': scratch,
-                'path': str(sub.relative_to(PROJECT_ROOT)),
-            })
-        ctx = list(d.glob('*context*.md'))
-        result.append({
-            'artist': d.name,
-            'songs': songs,
-            'path': str(d.relative_to(PROJECT_ROOT)),
-            'has_context': bool(ctx),
-        })
-    return result
-
-
-def get_midi_channels():
-    text = load_markdown('Cursor Docs/context/midi-device-layout.md')
-    if not text:
-        return []
-    channels = []
-    in_channel_table = False
-    for line in text.splitlines():
-        stripped = line.strip()
-        if '| Ch |' in stripped:
-            in_channel_table = True
-            continue
-        if in_channel_table:
-            if not stripped.startswith('|'):
-                break
-            if stripped.startswith('|--') or stripped.startswith('| --'):
-                continue
-            cells = [c.strip() for c in stripped.split('|')[1:-1]]
-            if len(cells) >= 3:
-                ch = strip_md(cells[0])
-                if ch:
-                    channels.append({
-                        'channel': ch,
-                        'assignment': strip_md(cells[1]),
-                        'context': strip_md(cells[2]) if len(cells) > 2 else '',
-                        'rationale': strip_md(cells[3]) if len(cells) > 3 else '',
-                    })
-    return channels
-
-
-def get_studio_context():
-    """Build the full studio context string for the chatbot system prompt."""
-    parts = []
-    ctx_root = PROJECT_ROOT / 'Cursor Docs' / 'context'
-    rules_idx = ctx_root / 'rules.md'
-    rules_dir = ctx_root / 'rules'
-    if rules_idx.is_file():
-        parts.append(
-            "=== STUDIO_RULES_INDEX: rules.md ===\n"
-            + rules_idx.read_text(encoding='utf-8', errors='replace')
-        )
-    if rules_dir.is_dir():
-        for f in sorted(rules_dir.glob('*.md')):
-            parts.append(
-                f"=== STUDIO_RULE: {f.name} ===\n"
-                + f.read_text(encoding='utf-8', errors='replace')
-            )
-    for folder, label in [
-        ('.cursor/rules', 'RULE'),
-        ('Cursor Docs/context', 'CONTEXT'),
-        ('Cursor Docs/inventories', 'INVENTORY'),
-        ('Cursor Docs/workflows', 'WORKFLOW'),
-        ('Cursor Docs/templates', 'TEMPLATE'),
-    ]:
-        d = PROJECT_ROOT / folder
-        if not d.is_dir():
-            continue
-        if label == 'CONTEXT':
-            for f in sorted(d.glob('*.md')):
-                if f.name == 'rules.md':
-                    continue
-                parts.append(
-                    f"=== {label}: {f.stem} ===\n"
-                    + f.read_text(encoding='utf-8', errors='replace')
-                )
-        elif label == 'RULE':
-            for f in sorted(d.glob('*.mdc')):
-                parts.append(
-                    f"=== {label}: {f.stem} ===\n"
-                    + f.read_text(encoding='utf-8', errors='replace')
-                )
-        else:
-            for f in sorted(d.glob('*.md')):
-                parts.append(
-                    f"=== {label}: {f.stem} ===\n"
-                    + f.read_text(encoding='utf-8', errors='replace')
-                )
-
-    proj_dir = PROJECT_ROOT / 'Projects'
-    if proj_dir.is_dir():
-        for f in sorted(proj_dir.rglob('*context*.md')):
-            rel = f.relative_to(PROJECT_ROOT)
-            parts.append(f"=== PROJECT: {rel} ===\n{f.read_text(encoding='utf-8', errors='replace')}")
-
-    return '\n\n'.join(parts)
-
-
-# Cache context on first request (it's all local files, fast to reload)
-_context_cache = None
-
-def cached_context():
-    global _context_cache
-    if _context_cache is None:
-        _context_cache = get_studio_context()
-    return _context_cache
+    return {
+        "equipment": equipment,
+        "software": software,
+        "projects": projects,
+        "documents": documents,
+        "midi_channels": midi_channels,
+        "plugins": plugins,
+        "integrity": integrity,
+        "mcp": mcp,
+        "stats": stats,
+    }
 
 
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
 
-@app.route('/')
+@app.route("/")
 def dashboard():
-    equipment = get_equipment()
-    software = get_software()
-    projects = get_projects()
-    documents = scan_documents()
-    midi_channels = get_midi_channels()
-
-    total_songs = sum(len(p['songs']) for p in projects)
-    total_docs = sum(len(dl) for dl in documents.values())
-    active_hw = sum(1 for e in equipment if 'Active' in e.get('Status', ''))
-
-    stats = {
-        'equipment': len(equipment),
-        'active_hw': active_hw,
-        'songs': total_songs,
-        'artists': len(projects),
-        'documents': total_docs,
-        'midi_channels': len(midi_channels),
-    }
-
-    return render_template('index.html',
-        equipment=equipment,
-        software=software,
-        projects=projects,
-        documents=documents,
-        midi_channels=midi_channels,
-        stats=stats,
+    payload = _build_studio_payload(probe_mcp=False)
+    return render_template(
+        "index.html",
+        **payload,
+        initial_json=json.dumps(
+            {
+                "plugins": payload["plugins"]["items"],
+                "midi_channels": payload["midi_channels"],
+                "equipment": payload["equipment"],
+                "software": payload["software"],
+                "projects": payload["projects"],
+                "mcp": payload["mcp"],
+                "integrity": payload["integrity"],
+            }
+        ),
     )
 
 
-@app.route('/api/document')
+@app.route("/api/studio/summary")
+def api_studio_summary():
+    probe = request.args.get("probe", "0") == "1"
+    return jsonify(_build_studio_payload(probe_mcp=probe))
+
+
+@app.route("/api/document")
 def api_document():
-    filepath = request.args.get('path', '')
-    if '..' in filepath or filepath.startswith('/'):
-        return jsonify({'error': 'Invalid path'}), 400
+    filepath = request.args.get("path", "")
     text = load_markdown(filepath)
     if text is None:
-        return jsonify({'error': 'File not found'}), 404
-    return jsonify({'path': filepath, 'raw': text, 'html': render_markdown(text)})
+        return jsonify({"error": "Document not found or access denied"}), 404
+    return jsonify({"path": filepath, "raw": text, "html": render_markdown(text)})
 
 
-@app.route('/api/chat', methods=['POST'])
+@app.route("/api/mcp/servers")
+def api_mcp_servers():
+    probe = request.args.get("probe", "1") != "0"
+    return jsonify(get_mcp_status(probe_live=probe))
+
+
+@app.route("/api/mcp/invoke", methods=["POST"])
+def api_mcp_invoke():
+    data = request.get_json(silent=True) or {}
+    server_id = str(data.get("server_id", "fs-os")).strip()
+    tool_name = str(data.get("tool", "")).strip()
+    arguments = data.get("arguments") if isinstance(data.get("arguments"), dict) else {}
+    dry_run = bool(data.get("dry_run", True))
+    if not tool_name:
+        return jsonify({"ok": False, "error": "Missing tool name"}), 400
+    result = invoke_mcp_tool(server_id, tool_name, arguments, dry_run=dry_run)
+    return jsonify(result), (200 if result.get("ok") else 400)
+
+
+@app.route("/api/rig/preview", methods=["POST"])
+def api_rig_preview():
+    data = request.get_json(silent=True) or {}
+    rig_name = str(data.get("rig_name", "Flyover Session Rig")).strip()
+    include_ids = data.get("include_ids") if isinstance(data.get("include_ids"), list) else []
+    description = str(data.get("description", "")).strip()
+    res = preview_daw_rig(rig_name, include_ids, description)
+    if "error" in res:
+        return jsonify(res), 400
+    return jsonify(res)
+
+
+@app.route("/api/reload-context", methods=["POST"])
+def reload_context():
+    ctx = get_compact_studio_context(force=True)
+    return jsonify({"ok": True, "length": len(ctx), "approx_tokens": len(ctx) // 4})
+
+
+@app.route("/api/chat", methods=["POST"])
 def api_chat():
-    data = request.get_json()
-    message = data.get('message', '').strip()
-    history = data.get('history', [])
-    api_key = data.get('api_key', '')
-    provider = data.get('provider', 'openai')
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message", "")).strip()
+    history = data.get("history") if isinstance(data.get("history"), list) else []
+    api_key = str(data.get("api_key", "")).strip()
+    provider = str(data.get("provider", "openai")).strip().lower()
+    mode = str(data.get("mode", "Studio Tech")).strip()
+    ollama_url = str(data.get("ollama_url", "http://127.0.0.1:11434")).strip()
+    ollama_model = str(data.get("ollama_model", "llama3.2")).strip()
 
-    if not api_key:
-        return jsonify({'error': 'No API key configured. Open Settings to add one.', 'needs_key': True}), 400
     if not message:
-        return jsonify({'error': 'Empty message'}), 400
+        return jsonify({"error": "Empty message"}), 400
+    if provider != "ollama" and not api_key:
+        return jsonify({"error": "No API key configured. Open Settings to add one (or switch to local Ollama).", "needs_key": True}), 400
 
     system_prompt = (
-        "You are the Flyover Studio OS assistant — an expert AI that manages and advises on "
-        "everything in a working music studio. You have complete knowledge of the studio's "
-        "equipment, MIDI routing, projects, documentation, and workflows.\n\n"
-        "The context includes STUDIO_RULES and STUDIO_RULES_INDEX sections — these are "
-        "binding policy. Follow them. Never tell the user to change those rule files unless "
-        "they explicitly want to update policy; if they ask you to edit rules, confirm approval first.\n\n"
-        "Answer questions accurately based on the studio context below. Be concise but thorough. "
-        "When suggesting changes, be specific about which documents or settings to update.\n\n"
-        "Studio operating modes: Librarian, Studio Tech, Sound Design, Songwriting, Session Prep.\n\n"
-        + cached_context()
+        "You are the Flyover Studio OS assistant — an expert AI managing a working music studio. "
+        f"Active operating mode: {mode}.\n"
+        "Respect binding studio policy in Cursor Docs/context/rules/ (never tell the user to modify rules files "
+        "without explicit approval; binary media is immutable; secrets stay in .secrets/). "
+        "Ground recommendations in the verified studio hardware, MIDI channel map, NeuralMix Studio 2.8 "
+        "(17 native JUCE 8 plugins + 32 built-in DSP), third-party plugin cleanup strategy, and fs-maestro MCP integration.\n\n"
+        + get_compact_studio_context()
     )
 
     try:
-        if provider == 'anthropic':
+        if provider == "anthropic":
             return _chat_anthropic(api_key, system_prompt, history, message)
+        if provider == "gemini":
+            return _chat_gemini(api_key, system_prompt, history, message)
+        if provider == "ollama":
+            return _chat_ollama(ollama_url, ollama_model, system_prompt, history, message)
         return _chat_openai(api_key, system_prompt, history, message)
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
 
 
-def _chat_openai(api_key, system_prompt, history, message):
+def _chat_openai(api_key: str, system_prompt: str, history: list, message: str):
     from openai import OpenAI
+
     client = OpenAI(api_key=api_key)
-    messages = [{'role': 'system', 'content': system_prompt}]
+    messages = [{"role": "system", "content": system_prompt}]
     for h in history[-20:]:
-        messages.append({'role': h['role'], 'content': h['content']})
-    messages.append({'role': 'user', 'content': message})
-    resp = client.chat.completions.create(model='gpt-4o', messages=messages, max_tokens=2048, temperature=0.7)
-    return jsonify({'response': resp.choices[0].message.content})
+        if h.get("role") in ("user", "assistant") and h.get("content"):
+            messages.append({"role": h["role"], "content": str(h["content"])})
+    messages.append({"role": "user", "content": message})
+    resp = client.chat.completions.create(model="gpt-4o", messages=messages, max_tokens=2048, temperature=0.6)
+    return jsonify({"response": resp.choices[0].message.content})
 
 
-def _chat_anthropic(api_key, system_prompt, history, message):
+def _chat_anthropic(api_key: str, system_prompt: str, history: list, message: str):
     from anthropic import Anthropic
+
     client = Anthropic(api_key=api_key)
     messages = []
     for h in history[-20:]:
-        messages.append({'role': h['role'], 'content': h['content']})
-    messages.append({'role': 'user', 'content': message})
-    resp = client.messages.create(model='claude-sonnet-4-20250514', system=system_prompt, messages=messages, max_tokens=2048)
-    return jsonify({'response': resp.content[0].text})
+        if h.get("role") in ("user", "assistant") and h.get("content"):
+            messages.append({"role": h["role"], "content": str(h["content"])})
+    messages.append({"role": "user", "content": message})
+    resp = client.messages.create(
+        model="claude-sonnet-4-20250514",
+        system=system_prompt,
+        messages=messages,
+        max_tokens=2048,
+    )
+    return jsonify({"response": resp.content[0].text})
 
 
-@app.route('/api/reload-context', methods=['POST'])
-def reload_context():
-    """Force-reload the studio context cache (e.g. after editing docs)."""
-    global _context_cache
-    _context_cache = get_studio_context()
-    return jsonify({'ok': True, 'length': len(_context_cache)})
+def _chat_gemini(api_key: str, system_prompt: str, history: list, message: str):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    contents = []
+    for h in history[-20:]:
+        role = "model" if h.get("role") == "assistant" else "user"
+        if h.get("content"):
+            contents.append({"role": role, "parts": [{"text": str(h["content"])}]})
+    contents.append({"role": "user", "parts": [{"text": message}]})
+    payload = {
+        "systemInstruction": {"parts": [{"text": system_prompt}]},
+        "contents": contents,
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    text = data["candidates"][0]["content"]["parts"][0]["text"]
+    return jsonify({"response": text})
 
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
+def _chat_ollama(base_url: str, model: str, system_prompt: str, history: list, message: str):
+    url = base_url.rstrip("/") + "/api/chat"
+    messages = [{"role": "system", "content": system_prompt}]
+    for h in history[-20:]:
+        if h.get("role") in ("user", "assistant") and h.get("content"):
+            messages.append({"role": h["role"], "content": str(h["content"])})
+    messages.append({"role": "user", "content": message})
+    req = urllib.request.Request(
+        url,
+        data=json.dumps({"model": model, "messages": messages, "stream": False}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return jsonify({"response": data.get("message", {}).get("content", "")})
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
+    port = int(os.environ.get("FS_OS_PORT", "5050"))
+    host = os.environ.get("FS_OS_HOST", "127.0.0.1")
+    debug = os.environ.get("FS_OS_DEBUG", "0") == "1"
     print()
-    print('  ╔═══════════════════════════════════════════════╗')
-    print('  ║   FLYOVER STUDIO OS — Dashboard               ║')
-    print('  ║   http://localhost:5050                        ║')
-    print('  ╚═══════════════════════════════════════════════╝')
+    print("  ╔══════════════════════════════════════════════════════╗")
+    print("  ║   FLYOVER STUDIO OS — Dashboard v2                   ║")
+    print(f"  ║   http://{host}:{port:<40}║")
+    print("  ╚══════════════════════════════════════════════════════╝")
     print()
-    app.run(debug=True, port=5050, host='127.0.0.1')
+    app.run(debug=debug, port=port, host=host)

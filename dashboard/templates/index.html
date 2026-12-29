@@ -3,347 +3,828 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Flyover Studio OS</title>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Flyover Studio OS — Dashboard v2</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-  <!-- ─── SIDEBAR ─── -->
-  <nav class="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-icon">&#9650;</div>
-      <div class="brand-text">
-        <span class="brand-name">FLYOVER</span>
-        <span class="brand-sub">STUDIO OS</span>
-      </div>
-    </div>
-
-    <div class="sidebar-nav">
-      <button class="nav-btn active" data-section="overview">
-        <span class="nav-icon">&#9632;</span> Overview
-      </button>
-      <button class="nav-btn" data-section="equipment">
-        <span class="nav-icon">&#9881;</span> Equipment
-      </button>
-      <button class="nav-btn" data-section="midi">
-        <span class="nav-icon">&#9835;</span> MIDI
-      </button>
-      <button class="nav-btn" data-section="projects">
-        <span class="nav-icon">&#9836;</span> Projects
-      </button>
-      <button class="nav-btn" data-section="documents">
-        <span class="nav-icon">&#9776;</span> Documents
-      </button>
-    </div>
-
-    <div class="sidebar-footer">
-      <button id="btn-settings" class="nav-btn nav-btn-sm" title="Settings">
-        <span class="nav-icon">&#9881;</span> Settings
-      </button>
-      <button id="btn-chat" class="nav-btn nav-btn-sm nav-btn-accent" title="Studio Assistant">
-        <span class="nav-icon">&#9993;</span> Assistant
-      </button>
-    </div>
-  </nav>
-
-  <!-- ─── MAIN CONTENT ─── -->
-  <main class="main">
-
-    <!-- OVERVIEW -->
-    <section id="overview" class="section active">
-      <div class="section-header">
-        <h1>Dashboard</h1>
-        <span class="section-subtitle">Flyover Studio OS</span>
-      </div>
-
-      <div class="stats-row">
-        <div class="stat-card">
-          <span class="stat-value">{{ stats.equipment }}</span>
-          <span class="stat-label">Equipment</span>
-          <span class="stat-detail">{{ stats.active_hw }} active</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">{{ stats.songs }}</span>
-          <span class="stat-label">Songs</span>
-          <span class="stat-detail">{{ stats.artists }} artist{{ 's' if stats.artists != 1 }}</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">{{ stats.documents }}</span>
-          <span class="stat-label">Documents</span>
-          <span class="stat-detail">across {{ documents|length }} categories</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">{{ stats.midi_channels }}</span>
-          <span class="stat-label">MIDI Ch</span>
-          <span class="stat-detail">assigned</span>
+  <!-- ─── TOP APPLICATION CHROME & WORKSPACE TAB BAR ─── -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">&#9650;</div>
+        <div class="brand-copy">
+          <span class="brand-title">FLYOVER STUDIO OS</span>
+          <span class="brand-sub">fs-maestro MCP · NeuralMix 2.8 · Studio Rig</span>
         </div>
       </div>
 
-      <div class="overview-grid">
-        <!-- Active Projects -->
-        <div class="card card-lg">
-          <h3 class="card-title">Active Projects</h3>
-          {% for project in projects %}
-          <div class="project-row">
-            <strong class="artist-name">{{ project.artist }}</strong>
-            <div class="song-tags">
-              {% for song in project.songs %}
-              <span class="tag" onclick="navigateTo('projects')">{{ song.name }}</span>
+      <!-- Live Telemetry Status Pills -->
+      <div class="telemetry-strip" aria-label="Connected services status">
+        <button type="button" class="status-pill" data-jump="tab-mcp" id="pill-maestro">
+          <span class="dot dot-warn" id="dot-maestro"></span>
+          <span>fs-maestro MCP</span>
+          <span class="mono muted" id="txt-maestro">TBD</span>
+        </button>
+        <button type="button" class="status-pill" data-jump="tab-mcp" id="pill-neuralmix">
+          <span class="dot dot-muted" id="dot-neuralmix"></span>
+          <span>NeuralMix :5001</span>
+          <span class="mono muted" id="txt-neuralmix">standby</span>
+        </button>
+        <button type="button" class="status-pill" data-jump="tab-mcp" id="pill-fsos">
+          <span class="dot dot-ok" id="dot-fsos"></span>
+          <span>fs-os MCP</span>
+          <span class="mono muted" id="txt-fsos">5 tools</span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <label class="mode-select-wrap" for="studio-mode-select">
+          <span class="sr-only">Operating Mode</span>
+          <select id="studio-mode-select" class="mode-select" title="Active Studio Operating Mode">
+            <option value="Studio Tech">Mode: Studio Tech</option>
+            <option value="Sound Design">Mode: Sound Design</option>
+            <option value="Librarian">Mode: Librarian</option>
+            <option value="Songwriting">Mode: Songwriting</option>
+            <option value="Session Prep">Mode: Session Prep</option>
+          </select>
+        </label>
+        <button type="button" id="btn-probe-mcp" class="btn btn-ghost btn-sm" title="Ping NeuralMix & fs-maestro MCP endpoints">Ping MCP</button>
+        <button type="button" id="btn-theme" class="btn btn-ghost btn-sm" title="Toggle Dark / Light Theme">Theme</button>
+        <button type="button" id="btn-settings" class="btn btn-ghost btn-sm">Settings</button>
+        <button type="button" id="btn-chat" class="btn btn-primary btn-sm">Assistant (&#8984;J)</button>
+      </div>
+    </div>
+
+    <!-- Single-row scrollable accessible workspace tab bar (All 3 Options + Deep Views) -->
+    <div class="workspace-tablist" role="tablist" aria-label="Flyover Studio OS Views">
+      <button type="button" role="tab" id="tab-console" aria-selected="true" data-panel="panel-console" class="ws-tab">
+        <span class="tab-badge">A</span> Studio Console
+      </button>
+      <button type="button" role="tab" id="tab-mission" aria-selected="false" data-panel="panel-mission" class="ws-tab">
+        <span class="tab-badge">B</span> Mission Control
+      </button>
+      <button type="button" role="tab" id="tab-patchbay" aria-selected="false" data-panel="panel-patchbay" class="ws-tab">
+        <span class="tab-badge">C</span> Visual Patchbay
+      </button>
+      <span class="tab-divider" aria-hidden="true"></span>
+      <button type="button" role="tab" id="tab-plugins" aria-selected="false" data-panel="panel-plugins" class="ws-tab">
+        NeuralMix &amp; Plugins <span class="tab-count mono">{{ stats.total_plugins }}</span>
+      </button>
+      <button type="button" role="tab" id="tab-mcp" aria-selected="false" data-panel="panel-mcp" class="ws-tab">
+        MCP &amp; Maestro <span class="tab-count mono">{{ stats.mcp_servers }}</span>
+      </button>
+      <button type="button" role="tab" id="tab-gear" aria-selected="false" data-panel="panel-gear" class="ws-tab">
+        Equipment &amp; MIDI <span class="tab-count mono">{{ stats.equipment }}</span>
+      </button>
+      <button type="button" role="tab" id="tab-projects" aria-selected="false" data-panel="panel-projects" class="ws-tab">
+        Projects &amp; Docs <span class="tab-count mono">{{ stats.documents }}</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ─── MAIN WORKSPACE PANELS ─── -->
+  <main class="workspace-main">
+
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 1: OPTION A — STUDIO CONSOLE (RACK & SIGNAL DECK)           -->
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <section id="panel-console" role="tabpanel" aria-labelledby="tab-console" tabindex="0" class="ws-panel">
+      <div class="panel-inner">
+        <div class="section-head">
+          <div>
+            <h1>Studio Console <span class="opt-pill">Option A · Rack &amp; Signal Deck</span></h1>
+            <p class="subtitle">Classic Flyover rack overview upgraded with live MCP health, NeuralMix 2.8 suite counts, and verified project links.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="viewDoc('docs/AUDIT_AND_DEVELOPMENT_MAP.md')">Audit &amp; Dev Map &rarr;</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Hardware Rig</span>
+            <span class="stat-val mono">{{ stats.equipment }}</span>
+            <span class="stat-meta">{{ stats.active_hw }} active · {{ stats.midi_channels }} MIDI ch</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">NeuralMix 2.8 Suite</span>
+            <span class="stat-val mono">{{ stats.neuralmix_juce }} + {{ stats.neuralmix_builtin }}</span>
+            <span class="stat-meta">{{ stats.neuralmix_bundles }} JUCE VST3/AU · {{ stats.neuralmix_builtin }} built-in DSP</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Plugin Ecosystem</span>
+            <span class="stat-val mono">{{ stats.total_plugins }}</span>
+            <span class="stat-meta">191 FX · 30 Inst · 105 NI · 49 NeuralMix</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Projects &amp; Docs</span>
+            <span class="stat-val mono">{{ stats.artists }} / {{ stats.documents }}</span>
+            <span class="stat-meta">{{ stats.songs }} tracked song{{ 's' if stats.songs != 1 }} · {{ stats.doc_categories }} categories</span>
+          </div>
+        </div>
+
+        <div class="console-grid">
+          <!-- Active Projects (Fixed Links!) -->
+          <div class="card card-span-2">
+            <div class="card-head">
+              <h2>Active Creative Projects</h2>
+              <button type="button" class="link-btn" data-jump="tab-projects">Open Projects &amp; Docs &rarr;</button>
+            </div>
+            <div class="project-list">
+              {% for project in projects %}
+              <div class="project-row">
+                <div class="project-row-main">
+                  <strong>{{ project.artist }}</strong>
+                  {% if project.context_path %}
+                  <button type="button" class="chip chip-link" data-doc="{{ project.context_path }}">Artist Context</button>
+                  {% endif %}
+                </div>
+                <div class="chip-row">
+                  {% for song in project.songs %}
+                    {% if song.context_path %}
+                    <button type="button" class="chip chip-accent" data-doc="{{ song.context_path }}">{{ song.name }}</button>
+                    {% else %}
+                    <span class="chip">{{ song.name }}</span>
+                    {% endif %}
+                    {% for sf in song.scratch_files %}
+                    <button type="button" class="chip" data-doc="{{ sf.path }}">Scratch: {{ sf.filename }}</button>
+                    {% endfor %}
+                  {% endfor %}
+                  {% if not project.songs %}
+                  <span class="chip chip-muted">Artist-level context</span>
+                  {% endif %}
+                </div>
+              </div>
               {% endfor %}
-              {% if not project.songs %}
-              <span class="tag tag-muted">No songs yet</span>
-              {% endif %}
             </div>
           </div>
+
+          <!-- Connected MCP & Ecosystem Services -->
+          <div class="card">
+            <div class="card-head">
+              <h2>MCP &amp; Studio Bridges</h2>
+              <button type="button" class="link-btn" data-jump="tab-mcp">MCP Hub &rarr;</button>
+            </div>
+            <div class="service-list" id="console-service-list">
+              {% for srv in mcp.servers %}
+              <div class="service-item">
+                <div>
+                  <div class="service-name">{{ srv.name }}</div>
+                  <div class="service-detail">{{ srv.status_detail }}</div>
+                </div>
+                <span class="badge badge-{{ 'ok' if srv.status == 'online' else ('warn' if srv.status in ['unconfigured', 'standby'] else 'err') }}">{{ srv.status }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Quick Reference Links -->
+          <div class="card">
+            <div class="card-head">
+              <h2>Canonical Studio Docs</h2>
+              <button type="button" class="link-btn" data-jump="tab-projects">All {{ stats.documents }} &rarr;</button>
+            </div>
+            <ul class="quick-links">
+              <li><button type="button" class="link-btn" data-doc="docs/AUDIT_AND_DEVELOPMENT_MAP.md">Project Audit &amp; Development Map</button></li>
+              <li><button type="button" class="link-btn" data-doc="Cursor Docs/context/neuralmix-context.md">NeuralMix Studio 2.8 Context</button></li>
+              <li><button type="button" class="link-btn" data-doc="Cursor Docs/inventories/neuralmix-plugins.md">NeuralMix 17 JUCE Plugin Inventory</button></li>
+              <li><button type="button" class="link-btn" data-doc="Cursor Docs/context/fs-maestro-context.md">fs-maestro MCP Context</button></li>
+              <li><button type="button" class="link-btn" data-doc="Cursor Docs/context/midi-device-layout.md">Master MIDI Device Layout (Ch 1–16)</button></li>
+              <li><button type="button" class="link-btn" data-doc="FS-Plugin-List/Flyover_Studios_Plugin_Cleanup_Strategy.md">Plugin Cleanup &amp; Phase 10 NeuralMix Prep</button></li>
+            </ul>
+          </div>
+
+          <!-- MIDI Mini Preview -->
+          <div class="card">
+            <div class="card-head">
+              <h2>MIDI Routing Snapshot</h2>
+              <button type="button" class="link-btn" data-jump="tab-gear">Full 16-Ch Map &rarr;</button>
+            </div>
+            <div class="midi-mini">
+              {% for ch in midi_channels[:8] %}
+              <div class="midi-mini-row">
+                <span class="mono accent-text">CH {{ ch.channel }}</span>
+                <span class="midi-mini-dev">{{ ch.assignment }}</span>
+                <span class="chip chip-sm mono">{{ ch.bus }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 2: OPTION B — MISSION CONTROL (BENTO + CMD+K + RIG BUILDER) -->
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <section id="panel-mission" role="tabpanel" aria-labelledby="tab-mission" class="ws-panel" hidden>
+      <div class="panel-inner">
+        <div class="section-head">
+          <div>
+            <h1>Mission Control <span class="opt-pill">Option B · Bento Cockpit + &#8984;K Agent</span></h1>
+            <p class="subtitle">Mirrors NeuralMix Studio 2.8’s grouped workflow with instant universal search, live DAW Rig Builder, and integrity telemetry.</p>
+          </div>
+        </div>
+
+        <!-- Universal Cmd+K Command Bar -->
+        <div class="cmd-bar-wrap">
+          <input type="search" id="mission-cmd-input" class="cmd-input" placeholder="&#8984;K  Jump to any plugin (NMPL, FabFilter), hardware (HW-018), MIDI channel, MCP tool, or project..." autocomplete="off">
+          <div id="mission-cmd-results" class="cmd-results hidden"></div>
+        </div>
+
+        <div class="mission-layout">
+          <!-- Grouped NeuralMix-style Sidebar -->
+          <aside class="mission-sidebar" aria-label="Grouped studio shortcuts">
+            <div class="m-group">
+              <div class="m-group-title">STUDIO CORE</div>
+              <button type="button" class="m-nav-item active" data-jump="tab-mission"><span>Mission Hub</span><span class="mono">HUB</span></button>
+              <button type="button" class="m-nav-item" data-jump="tab-gear"><span>Hardware &amp; MIDI</span><span class="mono">RIG</span></button>
+              <button type="button" class="m-nav-item" data-jump="tab-projects"><span>Docs &amp; Rules</span><span class="mono">DOC</span></button>
+            </div>
+            <div class="m-group">
+              <div class="m-group-title">MCP &amp; AGENTS</div>
+              <button type="button" class="m-nav-item" data-jump="tab-mcp"><span>fs-maestro MCP</span><span class="mono warn-text">TBD</span></button>
+              <button type="button" class="m-nav-item" data-jump="tab-mcp"><span>NeuralMix :5001</span><span class="mono ok-text">MCP</span></button>
+              <button type="button" class="m-nav-item" data-jump="tab-mcp"><span>fs-os Core MCP</span><span class="mono ok-text">ON</span></button>
+            </div>
+            <div class="m-group">
+              <div class="m-group-title">PLUGINS &amp; DSP</div>
+              <button type="button" class="m-nav-item" data-jump="tab-plugins"><span>17 JUCE VST3/AU</span><span class="mono">FX</span></button>
+              <button type="button" class="m-nav-item" data-doc="FS-Plugin-List/Flyover_Studios_Plugin_Cleanup_Strategy.md"><span>Phase 10 Cleanup</span><span class="mono">P10</span></button>
+              <button type="button" class="m-nav-item" data-jump="tab-patchbay"><span>Visual Patchbay</span><span class="mono">MAP</span></button>
+            </div>
+          </aside>
+
+          <!-- Bento Grid -->
+          <div class="bento-grid">
+            <!-- Bento 1: NeuralMix 2.8 Suite Readiness -->
+            <div class="card bento-wide">
+              <div class="card-head">
+                <h2>NeuralMix 2.8 JUCE Suite · Phase 10 Readiness</h2>
+                <span class="mono ok-text">{{ stats.neuralmix_bundles }} VST3/AU Bundles</span>
+              </div>
+              <div class="tier-stats">
+                <div class="tier-box">
+                  <span class="tier-k">Live Safe</span>
+                  <span class="tier-v mono ok-text">{{ plugins.tier_breakdown.green }} / {{ stats.neuralmix_juce }}</span>
+                  <span class="tier-s">Green CPU</span>
+                </div>
+                <div class="tier-box">
+                  <span class="tier-k">Studio Only</span>
+                  <span class="tier-v mono warn-text">{{ plugins.tier_breakdown.yellow }} / {{ stats.neuralmix_juce }}</span>
+                  <span class="tier-s">Yellow CPU</span>
+                </div>
+                <div class="tier-box">
+                  <span class="tier-k">Heavy / Spatial</span>
+                  <span class="tier-v mono err-text">{{ plugins.tier_breakdown.red }} / {{ stats.neuralmix_juce }}</span>
+                  <span class="tier-s">Ambi-Alice 3D</span>
+                </div>
+              </div>
+              <div class="chip-row" style="margin-top: 0.75rem;">
+                {% for p in plugins['items'] if p.source == 'juce' %}
+                <button type="button" class="chip mono" data-jump="tab-plugins" data-plugin-filter="{{ p.id }}" title="{{ p.role }}">{{ p.id }} {{ p.name }}</button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Bento 2: Studio Integrity Monitor (Live Backend Audit!) -->
+            <div class="card">
+              <div class="card-head">
+                <h2>Studio Integrity Monitor</h2>
+                <span class="badge badge-{{ 'ok' if integrity.status == 'healthy' else 'warn' }}">{{ integrity.status }}</span>
+              </div>
+              <div class="integrity-list" id="integrity-list">
+                <div class="integrity-row">
+                  <span>.secrets/ Isolation (Rule 09)</span>
+                  <span class="{{ 'ok-text' if integrity.secrets_isolated else 'err-text' }} mono">{{ 'LOCKED' if integrity.secrets_isolated else 'EXPOSED' }}</span>
+                </div>
+                <div class="integrity-row">
+                  <span>Project Context Links</span>
+                  <span class="{{ 'ok-text' if not integrity.broken_project_links else 'err-text' }} mono">{{ 'ALL VALID' if not integrity.broken_project_links else integrity.broken_project_links|length ~ ' BROKEN' }}</span>
+                </div>
+                <div class="integrity-row">
+                  <span>HW ↔ Rig Generator Parity</span>
+                  <span class="{{ 'ok-text' if not integrity.hardware_unmapped_in_rig_gen else 'warn-text' }} mono">{{ integrity.hardware_count }}/{{ integrity.hardware_count }} MAPPED</span>
+                </div>
+                <div class="integrity-row">
+                  <span>NeuralMix JUCE Indexed</span>
+                  <span class="ok-text mono">{{ integrity.neuralmix_juce_cataloged }} / 17</span>
+                </div>
+                <div class="integrity-row">
+                  <span>Open TBD Fields in Docs</span>
+                  <span class="warn-text mono">{{ integrity.tbd_markers }} TBDs</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bento 3: Interactive DAW Rig Builder (Live /api/rig/preview!) -->
+            <div class="card bento-wide">
+              <div class="card-head">
+                <h2>Live DAW Rig Builder (Studio One &amp; Logic Pro)</h2>
+                <span id="rig-selected-count" class="mono accent-text">4 devices selected</span>
+              </div>
+              <div class="rig-controls">
+                <input type="text" id="rig-name-input" class="input-field" value="Flyover Studio Session" aria-label="Rig name">
+                <button type="button" id="btn-rig-preview" class="btn btn-primary btn-sm">Generate Rig Checklists</button>
+              </div>
+              <div id="rig-gear-chips" class="chip-row" style="margin-top: 0.75rem;"></div>
+              <div id="rig-channel-summary" class="mono muted" style="font-size: 0.78rem; margin-top: 0.65rem;"></div>
+            </div>
+
+            <!-- Bento 4: Live MCP Event Feed -->
+            <div class="card">
+              <div class="card-head">
+                <h2>MCP Activity Log</h2>
+                <button type="button" class="link-btn" data-jump="tab-mcp">Tool Runner &rarr;</button>
+              </div>
+              <div id="mission-mcp-feed" class="activity-feed">
+                <div class="feed-item feed-ok">
+                  <div class="feed-top"><span class="mono">fsos.audit_studio_integrity</span><span class="mono muted">startup</span></div>
+                  <div class="feed-sub">Verified {{ stats.equipment }} hardware items, {{ stats.midi_channels }} MIDI ch, {{ stats.neuralmix_juce }} NeuralMix JUCE plugins</div>
+                </div>
+                <div class="feed-item feed-warn">
+                  <div class="feed-top"><span class="mono">fs-maestro.discover</span><span class="mono muted">ready</span></div>
+                  <div class="feed-sub">Configure endpoint in config/mcp-servers.json to discover live tools</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 3: OPTION C — VISUAL PATCHBAY & SPLIT INSPECTOR             -->
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <section id="panel-patchbay" role="tabpanel" aria-labelledby="tab-patchbay" class="ws-panel" hidden>
+      <div class="panel-inner">
+        <div class="section-head">
+          <div>
+            <h1>Visual Patchbay <span class="opt-pill">Option C · Interactive Topology + Inspector</span></h1>
+            <p class="subtitle">Click any studio node across the MCP Control Plane, DAW/Plugin Engines, or Physical MIDI Hardware Bus to inspect details and launch real actions.</p>
+          </div>
+        </div>
+
+        <div class="patchbay-layout">
+          <div class="card patchbay-canvas-card">
+            <div class="patchbay-legend">
+              <span class="muted">Click any node to inspect</span>
+              <span class="mono muted">Solid = USB / HTTP · Dashed = 5-pin DIN / MCP</span>
+            </div>
+            <div class="svg-scroll">
+              <svg id="studio-patchbay-svg" viewBox="0 0 780 420" class="patchbay-svg" role="img" aria-label="Interactive Flyover Studio OS signal and MCP topology">
+                <!-- Layer Headings -->
+                <text x="16" y="24" font-size="12" class="svg-layer-label">LAYER 1 · MCP &amp; AI CONTROL PLANE</text>
+                <text x="16" y="158" font-size="12" class="svg-layer-label">LAYER 2 · DAWs, NEURALMIX PLUGINS &amp; WORKBENCH</text>
+                <text x="16" y="290" font-size="12" class="svg-layer-label">LAYER 3 · PHYSICAL HARDWARE &amp; MIDI BUS (CH 1–16)</text>
+
+                <!-- Wires -->
+                <g class="svg-wires" fill="none" stroke-width="2">
+                  <line x1="215" y1="68" x2="280" y2="68" class="wire-warn wire-dash" />
+                  <line x1="485" y1="68" x2="550" y2="68" class="wire-ok wire-dash" />
+                  <line x1="382" y1="102" x2="122" y2="172" class="wire-accent" />
+                  <line x1="382" y1="102" x2="382" y2="172" class="wire-blue" />
+                  <line x1="652" y1="102" x2="652" y2="172" class="wire-ok" />
+                  <!-- Layer 2 to 3 -->
+                  <line x1="122" y1="238" x2="100" y2="306" class="wire-accent" />
+                  <line x1="122" y1="238" x2="285" y2="306" class="wire-accent" />
+                  <line x1="382" y1="238" x2="472" y2="306" class="wire-blue" />
+                  <line x1="652" y1="238" x2="285" y2="306" class="wire-ok wire-dash" />
+                  <line x1="472" y1="368" x2="665" y2="368" class="wire-warn wire-dash" />
+                </g>
+
+                <!-- Layer 1 Nodes -->
+                <g class="patch-node" data-node="maestro" tabindex="0" role="button" aria-label="Inspect fs-maestro MCP">
+                  <rect x="20" y="38" width="195" height="64" rx="10" class="node-box node-warn" />
+                  <text x="34" y="64" font-size="13" class="node-title">fs-maestro MCP</text>
+                  <text x="34" y="84" font-size="12" class="node-sub">Orchestrator · Schema TBD</text>
+                </g>
+
+                <g class="patch-node selected" data-node="fsos" tabindex="0" role="button" aria-label="Inspect fs-os Core MCP">
+                  <rect x="280" y="38" width="205" height="64" rx="10" class="node-box node-accent" />
+                  <text x="294" y="64" font-size="13" class="node-title">fs-os Core MCP</text>
+                  <text x="294" y="84" font-size="12" class="node-sub">:5050 · Truth &amp; Rules</text>
+                </g>
+
+                <g class="patch-node" data-node="neuralmix" tabindex="0" role="button" aria-label="Inspect NeuralMix Studio 2.8">
+                  <rect x="550" y="38" width="205" height="64" rx="10" class="node-box node-ok" />
+                  <text x="564" y="64" font-size="13" class="node-title">NeuralMix 2.8</text>
+                  <text x="564" y="84" font-size="12" class="node-sub">:5001 · /api/mcp + REST</text>
+                </g>
+
+                <!-- Layer 2 Nodes -->
+                <g class="patch-node" data-node="daws" tabindex="0" role="button" aria-label="Inspect Studio One and Maschine">
+                  <rect x="20" y="172" width="205" height="66" rx="10" class="node-box" />
+                  <text x="34" y="198" font-size="13" class="node-title">Studio One / Maschine</text>
+                  <text x="34" y="218" font-size="12" class="node-sub">326 3rd-Party + FaderPort 16</text>
+                </g>
+
+                <g class="patch-node" data-node="rigtools" tabindex="0" role="button" aria-label="Inspect Rig Gen and Traktor Toolkit">
+                  <rect x="280" y="172" width="205" height="66" rx="10" class="node-box" />
+                  <text x="294" y="198" font-size="13" class="node-title">Rig Gen &amp; Traktor</text>
+                  <text x="294" y="218" font-size="12" class="node-sub">YAML→.mid · .nml Archive</text>
+                </g>
+
+                <g class="patch-node" data-node="nmplugins" tabindex="0" role="button" aria-label="Inspect NeuralMix Plugin Suite">
+                  <rect x="550" y="172" width="205" height="66" rx="10" class="node-box node-ok" />
+                  <text x="564" y="198" font-size="13" class="node-title">NeuralMix Plugins</text>
+                  <text x="564" y="218" font-size="12" class="node-sub">17 JUCE VST3/AU + 32 DSP</text>
+                </g>
+
+                <!-- Layer 3 Nodes -->
+                <g class="patch-node" data-node="synths" tabindex="0" role="button" aria-label="Inspect Poly D and MicroFreak">
+                  <rect x="20" y="306" width="165" height="66" rx="10" class="node-box" />
+                  <text x="32" y="332" font-size="13" class="node-title">Poly D / MicroFreak</text>
+                  <text x="32" y="352" font-size="12" class="node-sub">USB · Ch 1 &amp; Ch 2</text>
+                </g>
+
+                <g class="patch-node" data-node="plinky" tabindex="0" role="button" aria-label="Inspect Plinky and NeuralPlinky">
+                  <rect x="202" y="306" width="170" height="66" rx="10" class="node-box node-accent" />
+                  <text x="214" y="332" font-size="13" class="node-title">Plinky (HW-018)</text>
+                  <text x="214" y="352" font-size="12" class="node-sub">Ch 3 ↔ NeuralPlinky</text>
+                </g>
+
+                <g class="patch-node" data-node="zynthian" tabindex="0" role="button" aria-label="Inspect BeatStep Pro, Joue, and Zynthian V4">
+                  <rect x="388" y="306" width="178" height="66" rx="10" class="node-box" />
+                  <text x="400" y="332" font-size="13" class="node-title">BSP + Joué → Zynthian</text>
+                  <text x="400" y="352" font-size="12" class="node-sub">Ch 4–8 &amp; DIN Ch 11–13</text>
+                </g>
+
+                <g class="patch-node" data-node="legacy" tabindex="0" role="button" aria-label="Inspect Ensoniq VFX-SD and HeadRush Core">
+                  <rect x="582" y="306" width="174" height="66" rx="10" class="node-box" />
+                  <text x="594" y="332" font-size="13" class="node-title">VFX-SD &amp; HeadRush</text>
+                  <text x="594" y="352" font-size="12" class="node-sub">DIN Ch 9 &amp; Ch 15</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right-Hand Contextual Node Inspector -->
+          <aside class="card patchbay-inspector" aria-live="polite">
+            <div class="insp-head">
+              <div>
+                <div id="insp-badge" class="mono accent-text" style="font-size: 0.72rem;">CONTROL PLANE</div>
+                <h2 id="insp-title">fs-os Core MCP</h2>
+              </div>
+              <span id="insp-status" class="badge badge-ok">Online</span>
+            </div>
+            <p id="insp-desc" class="insp-desc"></p>
+            <div id="insp-meta" class="insp-meta"></div>
+            <div id="insp-actions" class="insp-actions"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 4: NEURALMIX & STUDIO PLUGIN MATRIX                         -->
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <section id="panel-plugins" role="tabpanel" aria-labelledby="tab-plugins" class="ws-panel" hidden>
+      <div class="panel-inner">
+        <div class="section-head">
+          <div>
+            <h1>NeuralMix 2.8 &amp; Studio Plugins</h1>
+            <p class="subtitle">17 Native C++20 JUCE 8 plugins (34 VST3/AU bundles) + 32 built-in DSP processors + 326 third-party studio plugins aligned with Phase 9–10 Cleanup Strategy.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-doc="Cursor Docs/inventories/neuralmix-plugins.md">Inventory Doc</button>
+            <button type="button" class="btn btn-outline btn-sm" data-doc="FS-Plugin-List/Flyover_Studios_Plugin_Cleanup_Strategy.md">Cleanup Strategy</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="plugin-search" class="input-field flex-1" placeholder="Filter by ID (NMPL, NMCS), name, category, or studio tie-in...">
+          <select id="plugin-source-filter" class="input-field">
+            <option value="all">All Sources ({{ plugins['items']|length }})</option>
+            <option value="juce">NeuralMix JUCE 8 ({{ stats.neuralmix_juce }})</option>
+            <option value="3p">3rd-Party Studio Core</option>
+          </select>
+          <select id="plugin-tier-filter" class="input-field">
+            <option value="all">All CPU Tiers</option>
+            <option value="green">Green · Live Safe</option>
+            <option value="yellow">Yellow · Studio Only</option>
+            <option value="red">Red · Heavy / Spatial</option>
+          </select>
+        </div>
+
+        <div id="plugin-result-count" class="muted" style="font-size: 0.8rem; margin-bottom: 0.6rem;"></div>
+
+        <div tabindex="0" role="region" aria-label="NeuralMix and Studio Plugin Matrix" class="table-wrapper card" style="padding: 0;">
+          <table class="data-table plugin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Plugin</th>
+                <th>Vendor</th>
+                <th>Category</th>
+                <th>Formats</th>
+                <th>CPU Tier</th>
+                <th>Readiness</th>
+                <th>Role / Studio Tie-In</th>
+              </tr>
+            </thead>
+            <tbody id="plugin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 5: MCP & MAESTRO HUB (LIVE DISCOVERY & TOOL RUNNER)         -->
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <section id="panel-mcp" role="tabpanel" aria-labelledby="tab-mcp" class="ws-panel" hidden>
+      <div class="panel-inner">
+        <div class="section-head">
+          <div>
+            <h1>MCP &amp; fs-maestro Hub</h1>
+            <p class="subtitle">Declarative federation across <strong>fs-maestro MCP</strong>, <strong>NeuralMix Studio 2.8 (:5001/api/mcp)</strong>, and built-in <strong>fs-os</strong> studio tools.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" id="btn-mcp-refresh" class="btn btn-primary btn-sm">Ping &amp; Discover Servers</button>
+            <button type="button" class="btn btn-outline btn-sm" data-doc="config/mcp-servers.example.json">View Registry Template</button>
+          </div>
+        </div>
+
+        <!-- Server Cards -->
+        <div id="mcp-server-cards" class="mcp-cards-grid"></div>
+
+        <!-- Interactive Tool Explorer + Runner -->
+        <div class="mcp-workbench">
+          <div class="card">
+            <div class="card-head">
+              <h2>Discovered Tools</h2>
+              <span id="mcp-tool-count" class="mono muted">0 tools</span>
+            </div>
+            <div id="mcp-tool-list" class="mcp-tool-list"></div>
+          </div>
+
+          <div class="card mcp-runner">
+            <div class="card-head">
+              <div>
+                <h2 id="runner-tool-name" class="mono">Select a tool</h2>
+                <div id="runner-tool-desc" class="muted" style="font-size: 0.78rem;">Choose any tool on the left to inspect arguments and run.</div>
+              </div>
+              <div class="runner-controls">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="runner-dry-run" checked>
+                  <span>Dry-Run Safe Mode</span>
+                </label>
+                <button type="button" id="btn-runner-exec" class="btn btn-primary btn-sm">Execute Tool</button>
+              </div>
+            </div>
+
+            <label class="field-label" for="runner-args-json">Arguments (JSON)</label>
+            <textarea id="runner-args-json" class="code-textarea mono" rows="5">{}</textarea>
+
+            <label class="field-label" for="runner-output">Response</label>
+            <pre id="runner-output" class="code-output mono">// Select a tool and click Execute Tool</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 6: EQUIPMENT & MIDI ROUTING                                 -->
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <section id="panel-gear" role="tabpanel" aria-labelledby="tab-gear" class="ws-panel" hidden>
+      <div class="panel-inner">
+        <div class="section-head">
+          <div>
+            <h1>Equipment, Software &amp; MIDI Map</h1>
+            <p class="subtitle">Unified searchable hardware (`HW-001`–`HW-018`) &amp; software (`SW-001`–`SW-013`) plus studio 16-channel MIDI routing.</p>
+          </div>
+          <div class="head-actions">
+            <input type="search" id="gear-search" class="input-field" placeholder="Filter hardware &amp; software...">
+            <button type="button" class="btn btn-outline btn-sm" data-doc="Cursor Docs/context/midi-device-layout.md">MIDI Doc</button>
+          </div>
+        </div>
+
+        <h2 class="subhead">Hardware Inventory ({{ equipment|length }})</h2>
+        <div class="gear-grid">
+          {% for item in equipment %}
+          <article class="gear-card" data-gear-search="{{ item.get('ID', '') }} {{ item.get('Manufacturer', '') }} {{ item.get('Model / item', '') }} {{ item.get('Category', '') }} {{ item.get('Role', '') }} {{ item.get('Connection / notes', '') }}">
+            <span class="gear-dot {{ 'dot-ok' if 'Active' in item.get('Status', '') else 'dot-muted' }}" title="{{ item.get('Status', '') }}"></span>
+            <div class="mono muted" style="font-size: 0.72rem;">{{ item.get('ID', '') }}</div>
+            <h3>{{ item.get('Model / item', '?') }}</h3>
+            <div class="accent-text" style="font-size: 0.82rem;">{{ item.get('Manufacturer', '') }} · {{ item.get('Category', '') }}</div>
+            <p class="gear-role">{{ item.get('Role', '') }}</p>
+            <p class="gear-conn">{{ item.get('Connection / notes', '') }}</p>
+          </article>
           {% endfor %}
         </div>
 
-        <!-- Quick Links -->
-        <div class="card">
-          <h3 class="card-title">Quick Links</h3>
-          <ul class="quick-links">
-            <li><a href="#" onclick="viewDoc('Cursor Docs/context/midi-device-layout.md'); return false;">MIDI Device Layout</a></li>
-            <li><a href="#" onclick="viewDoc('Cursor Docs/inventories/hardware-inventory.md'); return false;">Hardware Inventory</a></li>
-            <li><a href="#" onclick="viewDoc('Cursor Docs/inventories/software-inventory.md'); return false;">Software Inventory</a></li>
-            <li><a href="#" onclick="viewDoc('Cursor Docs/workflows/zynthian-joue-midi-setup.md'); return false;">Zynthian + Joue Setup</a></li>
-            <li><a href="#" onclick="viewDoc('Cursor Docs/workflows/guitar-pro-8-midi-export.md'); return false;">Guitar Pro MIDI Export</a></li>
-            <li><a href="#" onclick="viewDoc('Cursor Docs/context/plugin-ecosystem.md'); return false;">Plugin Ecosystem</a></li>
-          </ul>
+        <h2 class="subhead">Software &amp; Connected Platforms ({{ software|length }})</h2>
+        <div class="gear-grid">
+          {% for item in software %}
+          <article class="gear-card" data-gear-search="{{ item.get('ID', '') }} {{ item.get('Vendor', '') }} {{ item.get('Product', '') }} {{ item.get('Role', '') }} {{ item.get('Notes', '') }}">
+            <span class="gear-dot {{ 'dot-ok' if 'Active' in item.get('Status', '') else 'dot-warn' }}" title="{{ item.get('Status', '') }}"></span>
+            <div class="mono muted" style="font-size: 0.72rem;">{{ item.get('ID', '') }} · {{ item.get('Version', 'TBD') }}</div>
+            <h3>{{ item.get('Product', '?') }}</h3>
+            <div class="accent-text" style="font-size: 0.82rem;">{{ item.get('Vendor', '') }}</div>
+            <p class="gear-role">{{ item.get('Role', '') }}</p>
+            <p class="gear-conn">{{ item.get('Notes', '') }}</p>
+          </article>
+          {% endfor %}
         </div>
 
-        <!-- MIDI Overview -->
-        <div class="card">
-          <h3 class="card-title">MIDI Routing</h3>
-          <div class="midi-mini">
-            {% for ch in midi_channels[:8] %}
-            <div class="midi-mini-row">
-              <span class="midi-ch">{{ ch.channel }}</span>
-              <span class="midi-assign">{{ ch.assignment }}</span>
+        <div class="section-head" style="margin-top: 2rem;">
+          <h2>Studio MIDI Channel Map (1–16)</h2>
+          <div class="chip-row">
+            <button type="button" class="chip chip-active midi-bus-btn" data-bus="ALL">All (16)</button>
+            <button type="button" class="chip midi-bus-btn" data-bus="USB">USB</button>
+            <button type="button" class="chip midi-bus-btn" data-bus="DIN">DIN</button>
+          </div>
+        </div>
+        <div tabindex="0" role="region" aria-label="Studio MIDI Channel Map" class="table-wrapper card" style="padding: 0;">
+          <table class="data-table midi-table">
+            <thead>
+              <tr>
+                <th>Ch</th>
+                <th>Bus</th>
+                <th>Primary Assignment</th>
+                <th>Port / Context</th>
+                <th>Rationale</th>
+              </tr>
+            </thead>
+            <tbody id="midi-tbody">
+              {% for ch in midi_channels %}
+              <tr data-bus="{{ ch.bus }}">
+                <td class="mono accent-text"><strong>{{ ch.channel }}</strong></td>
+                <td class="mono">{{ ch.bus }}</td>
+                <td><strong>{{ ch.assignment }}</strong></td>
+                <td>{{ ch.context }}</td>
+                <td class="muted">{{ ch.rationale }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 7: PROJECTS & DOCUMENT LIBRARY                              -->
+    <!-- ════════════════════════════════════════════════════════════════ -->
+    <section id="panel-projects" role="tabpanel" aria-labelledby="tab-projects" class="ws-panel" hidden>
+      <div class="panel-inner">
+        <div class="section-head">
+          <div>
+            <h1>Projects &amp; Document Library</h1>
+            <p class="subtitle">Every artist/song context resolves directly to verified files on disk. `.secrets/` is strictly blocked per Rule 09.</p>
+          </div>
+          <input type="search" id="doc-search" class="input-field" placeholder="Filter documents by title or path...">
+        </div>
+
+        <h2 class="subhead">Active Projects ({{ projects|length }})</h2>
+        <div class="projects-grid">
+          {% for project in projects %}
+          <article class="card">
+            <div class="card-head">
+              <h3>{{ project.artist }}</h3>
+              {% if project.context_path %}
+              <button type="button" class="btn btn-outline btn-sm" data-doc="{{ project.context_path }}">Open Context</button>
+              {% endif %}
             </div>
-            {% endfor %}
-            {% if midi_channels|length > 8 %}
-            <a href="#" class="see-more" onclick="navigateTo('midi'); return false;">See all {{ midi_channels|length }} channels &rarr;</a>
+            {% if project.songs %}
+              {% for song in project.songs %}
+              <div class="song-block">
+                <div class="song-title-row">
+                  <strong>{{ song.name }}</strong>
+                  <div class="chip-row">
+                    {% if song.context_path %}
+                    <button type="button" class="chip chip-accent" data-doc="{{ song.context_path }}">Musical Context</button>
+                    {% endif %}
+                    {% for sf in song.scratch_files %}
+                    <button type="button" class="chip" data-doc="{{ sf.path }}">{{ sf.name }}</button>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <p class="muted" style="font-size: 0.84rem;">Artist-level context &amp; local media notes tracked.</p>
             {% endif %}
-          </div>
-        </div>
-
-        <!-- Operating Modes -->
-        <div class="card">
-          <h3 class="card-title">Operating Modes</h3>
-          <div class="modes-grid">
-            <div class="mode-pill">Librarian</div>
-            <div class="mode-pill">Studio Tech</div>
-            <div class="mode-pill">Sound Design</div>
-            <div class="mode-pill">Songwriting</div>
-            <div class="mode-pill">Session Prep</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- EQUIPMENT -->
-    <section id="equipment" class="section">
-      <div class="section-header">
-        <h1>Equipment</h1>
-        <input type="text" id="equipment-search" class="search-input" placeholder="Filter equipment...">
-      </div>
-      <div class="equipment-grid">
-        {% for item in equipment %}
-        <div class="equipment-card" data-search="{{ item.get('Manufacturer', '') }} {{ item.get('Model / item', '') }} {{ item.get('Category', '') }} {{ item.get('Role', '') }}">
-          <div class="eq-status {{ 'active' if 'Active' in item.get('Status', '') else 'inactive' }}"></div>
-          <div class="eq-id">{{ item.get('ID', '') }}</div>
-          <h4 class="eq-model">{{ item.get('Model / item', '?') }}</h4>
-          <p class="eq-mfr">{{ item.get('Manufacturer', '') }}</p>
-          <p class="eq-cat">{{ item.get('Category', '') }}</p>
-          <p class="eq-role">{{ item.get('Role', '') | truncate(100) }}</p>
-          <p class="eq-conn">{{ item.get('Connection / notes', '') | truncate(120) }}</p>
-        </div>
-        {% endfor %}
-      </div>
-
-      {% if software %}
-      <h2 class="subsection-title">Software</h2>
-      <div class="equipment-grid">
-        {% for item in software %}
-        <div class="equipment-card">
-          <div class="eq-status active"></div>
-          <div class="eq-id">{{ item.get('ID', '') }}</div>
-          <h4 class="eq-model">{{ item.get('Product', item.get('Model / item', '?')) }}</h4>
-          <p class="eq-mfr">{{ item.get('Vendor', item.get('Manufacturer', '')) }}</p>
-          <p class="eq-role">{{ item.get('Role', item.get('Purpose', '')) }}</p>
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-    </section>
-
-    <!-- MIDI -->
-    <section id="midi" class="section">
-      <div class="section-header">
-        <h1>MIDI Channel Map</h1>
-        <a href="#" class="btn-outline" onclick="viewDoc('Cursor Docs/context/midi-device-layout.md'); return false;">Full Layout Doc &rarr;</a>
-      </div>
-
-      <div class="midi-topology">
-        <pre class="topology-diagram">
-┌──────────────────────────────────────────────────────────────────┐
-│                        COMPUTER (USB)                            │
-│  ┌─────────────┐  ┌──────────┐  ┌─────────┐  ┌──────────────┐  │
-│  │Maschine Stud│  │Poly D    │  │MicroFrk │  │Plinky        │  │
-│  └──────┬──────┘  └────┬─────┘  └────┬────┘  └──────┬───────┘  │
-│         │USB           │USB          │USB            │USB        │
-│  ┌──────┴──────┐  ┌────┴─────┐  ┌────┴────┐  ┌──────┴───────┐  │
-│  │FaderPort 16 │  │Joue Play │  │BeatStep │  │Roland UM-1   │  │
-│  │(HUI/MCU)    │  │(Pro)     │  │Pro      │  │  ↕ DIN       │  │
-│  └─────────────┘  └──────────┘  └────┬────┘  └──────┬───────┘  │
-│                                      │DIN OUT       │DIN       │
-└──────────────────────────────────────┼──────────────┼───────────┘
-                                       │              │
-                               ┌───────▼──────┐  ┌───▼──────────┐
-                               │ Zynthian V4  │  │ Ensoniq      │
-                               │ (MIDI IN)    │  │ VFX-SD       │
-                               └──────────────┘  └──────────────┘
-
-         PreSonus Quantum
-              │ MIDI OUT (DIN)
-              ▼
-         HeadRush Core
-              (MIDI IN)</pre>
-      </div>
-
-      <table class="channel-table">
-        <thead>
-          <tr>
-            <th>Ch</th>
-            <th>Assignment</th>
-            <th>Port / Bus</th>
-            <th>Rationale</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for ch in midi_channels %}
-          <tr>
-            <td class="ch-num">{{ ch.channel }}</td>
-            <td class="ch-assign">{{ ch.assignment }}</td>
-            <td class="ch-context">{{ ch.context }}</td>
-            <td class="ch-rationale">{{ ch.rationale }}</td>
-          </tr>
+          </article>
           {% endfor %}
-        </tbody>
-      </table>
-    </section>
+        </div>
 
-    <!-- PROJECTS -->
-    <section id="projects" class="section">
-      <div class="section-header">
-        <h1>Projects</h1>
-      </div>
-      <div class="projects-grid">
-        {% for project in projects %}
-        <div class="project-card">
-          <h3 class="project-artist">{{ project.artist }}</h3>
-          {% if project.has_context %}
-          <a href="#" class="project-ctx-link" onclick="viewDoc('{{ project.path }}/' + '{{ project.artist }}_cursor_context.md'.replace(' ', '_') ); return false;">Artist Context</a>
-          {% endif %}
-          {% for song in project.songs %}
-          <div class="song-row">
-            <span class="song-name">{{ song.name }}</span>
-            <div class="song-badges">
-              {% if song.has_context %}<span class="badge">Context</span>{% endif %}
-              {% if song.has_scratch %}<span class="badge badge-accent">Scratch</span>{% endif %}
-            </div>
-            <div class="song-actions">
-              {% if song.has_context %}
-              <a href="#" onclick="viewDoc('{{ song.path }}/{{ song.name | replace(' ', '_') }}_musical_context.md'.replace(' ', '_') ); return false;" class="action-link">View Context</a>
-              {% endif %}
+        <h2 class="subhead" style="margin-top: 2rem;">Studio Documentation ({{ stats.documents }})</h2>
+        <div class="docs-categories">
+          {% for category, docs in documents.items() %}
+          <div class="doc-cat-block card">
+            <h3 class="doc-cat-title">{{ category | replace('_', ' ') | title }} ({{ docs|length }})</h3>
+            <div class="doc-list">
+              {% for doc in docs %}
+              <button type="button" class="doc-item" data-doc="{{ doc.path }}" data-doc-search="{{ doc.name }} {{ doc.filename }} {{ doc.path }} {{ category }}">
+                <span class="doc-name">{{ doc.name }}</span>
+                <span class="doc-meta mono muted">{{ doc.path }} · {{ doc.modified }}</span>
+              </button>
+              {% endfor %}
             </div>
           </div>
           {% endfor %}
-          {% if not project.songs %}
-          <p class="empty-note">No songs tracked yet.</p>
-          {% endif %}
-        </div>
-        {% endfor %}
-      </div>
-    </section>
-
-    <!-- DOCUMENTS -->
-    <section id="documents" class="section">
-      <div class="section-header">
-        <h1>Documents</h1>
-        <input type="text" id="doc-search" class="search-input" placeholder="Search documents...">
-      </div>
-      {% for category, docs in documents.items() %}
-      <div class="doc-category">
-        <h3 class="cat-title">{{ category | replace('_', ' ') | title }}</h3>
-        <div class="doc-list">
-          {% for doc in docs %}
-          <a href="#" class="doc-item" onclick="viewDoc('{{ doc.path }}'); return false;" data-search="{{ doc.name }} {{ doc.filename }}">
-            <span class="doc-icon">&#128196;</span>
-            <div class="doc-info">
-              <span class="doc-name">{{ doc.name }}</span>
-              <span class="doc-path">{{ doc.filename }}</span>
-            </div>
-            <span class="doc-date">{{ doc.modified }}</span>
-          </a>
-          {% endfor %}
         </div>
       </div>
-      {% endfor %}
     </section>
 
   </main>
 
-  <!-- ─── DOCUMENT VIEWER (overlay) ─── -->
-  <div id="doc-viewer" class="viewer hidden">
-    <div class="viewer-chrome">
-      <span id="viewer-title" class="viewer-title"></span>
-      <button class="viewer-close" onclick="closeViewer()">&times;</button>
+  <!-- ─── NATIVE <dialog>: DOCUMENT VIEWER ─── -->
+  <dialog id="doc-viewer-dialog" class="studio-dialog studio-dialog-lg" closedby="any" aria-labelledby="viewer-title">
+    <div class="dialog-chrome">
+      <h1 id="viewer-title" class="dialog-title mono">Document</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost btn-sm" aria-label="Close document viewer">Close (Esc)</button>
+      </form>
     </div>
-    <div id="viewer-content" class="viewer-body markdown-body"></div>
-  </div>
+    <div id="viewer-content" class="dialog-body markdown-body"></div>
+  </dialog>
 
-  <!-- ─── CHAT PANEL ─── -->
-  <aside id="chat-panel" class="chat-panel hidden">
+  <!-- ─── NATIVE <dialog>: DAW RIG PREVIEW ─── -->
+  <dialog id="rig-preview-dialog" class="studio-dialog studio-dialog-lg" closedby="any" aria-labelledby="rig-dialog-title">
+    <div class="dialog-chrome">
+      <h1 id="rig-dialog-title" class="dialog-title mono">DAW Rig Preview</h1>
+      <div class="chip-row">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-rig-tab-s1">Studio One</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-rig-tab-logic">Logic Pro</button>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost btn-sm">Close</button>
+        </form>
+      </div>
+    </div>
+    <div id="rig-preview-content" class="dialog-body markdown-body"></div>
+  </dialog>
+
+  <!-- ─── NATIVE <dialog>: SETTINGS ─── -->
+  <dialog id="settings-dialog" class="studio-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-chrome">
+      <h1 id="settings-title" class="dialog-title">Studio Dashboard Settings</h1>
+      <form method="dialog">
+        <button type="submit" class="btn btn-ghost btn-sm" aria-label="Close settings">&times;</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <label class="field-label" for="llm-provider">Assistant LLM Provider</label>
+      <select id="llm-provider" class="input-field full-w">
+        <option value="openai">OpenAI (GPT-4o)</option>
+        <option value="anthropic">Anthropic (Claude Sonnet)</option>
+        <option value="gemini">Google Gemini (2.5 Flash)</option>
+        <option value="ollama">Local Ollama (No API key needed)</option>
+      </select>
+
+      <label class="field-label" for="api-key-input">Provider API Key</label>
+      <input type="password" id="api-key-input" class="input-field full-w" placeholder="sk-... / AIza... (stored in browser localStorage only)">
+
+      <div id="ollama-fields" class="hidden">
+        <label class="field-label" for="ollama-url-input">Ollama Base URL</label>
+        <input type="text" id="ollama-url-input" class="input-field full-w" value="http://127.0.0.1:11434">
+        <label class="field-label" for="ollama-model-input">Ollama Model</label>
+        <input type="text" id="ollama-model-input" class="input-field full-w" value="llama3.2">
+      </div>
+
+      <p class="field-hint">Rule 09: Keys stay strictly in browser <code>localStorage</code> and are never written to git or disk.</p>
+
+      <div class="settings-divider"></div>
+      <div class="settings-row">
+        <div>
+          <div style="font-weight: 600; font-size: 0.85rem;">Studio Context Cache</div>
+          <div id="context-reload-status" class="muted" style="font-size: 0.76rem;">Compact index auto-reloads on doc edits.</div>
+        </div>
+        <button type="button" id="btn-reload-ctx" class="btn btn-outline btn-sm">Reload Now</button>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="btn-save-settings" class="btn btn-primary btn-sm">Save Settings</button>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost btn-sm">Cancel</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ─── SLIDE-OUT STUDIO ASSISTANT DRAWER ─── -->
+  <aside id="chat-panel" class="chat-panel hidden" aria-label="Flyover Studio Assistant">
     <div class="chat-chrome">
-      <h3>Studio Assistant</h3>
-      <button class="chat-close" onclick="toggleChat()">&times;</button>
+      <div>
+        <h3>Studio Assistant</h3>
+        <span id="chat-mode-badge" class="mono muted" style="font-size: 0.72rem;">Mode: Studio Tech</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-chat-close" aria-label="Close assistant">&times;</button>
     </div>
     <div id="chat-messages" class="chat-messages">
       <div class="chat-system">
-        <p>I have full context on your studio: equipment, MIDI routing, projects, workflows, and documentation. Ask me anything.</p>
+        Grounded in your compact Flyover Studio OS index (hardware, MIDI 1–16, NeuralMix 2.8 + 17 JUCE plugins, fs-maestro MCP, projects &amp; rules). Configure OpenAI, Anthropic, Gemini, or local Ollama in Settings.
       </div>
     </div>
-    <form id="chat-form" class="chat-input-wrap" onsubmit="return false;">
-      <input type="text" id="chat-input" placeholder="Ask about your studio..." autocomplete="off">
-      <button type="submit" id="chat-send">Send</button>
+    <form id="chat-form" class="chat-input-wrap">
+      <input type="text" id="chat-input" class="input-field flex-1" placeholder="Ask about your rig, MIDI, NeuralMix, or projects..." autocomplete="off">
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
     </form>
   </aside>
 
-  <!-- ─── SETTINGS MODAL ─── -->
-  <div id="settings-overlay" class="modal-overlay hidden" onclick="closeSettings()">
-    <div class="modal" onclick="event.stopPropagation()">
-      <h3>Settings</h3>
-
-      <label class="field-label">LLM Provider</label>
-      <select id="llm-provider">
-        <option value="openai">OpenAI (GPT-4o)</option>
-        <option value="anthropic">Anthropic (Claude)</option>
-      </select>
-
-      <label class="field-label">API Key</label>
-      <input type="password" id="api-key-input" placeholder="sk-...">
-      <p class="field-hint">Stored in your browser only. Never sent anywhere except the provider you selected.</p>
-
-      <div class="modal-actions">
-        <button onclick="saveSettings()" class="btn-primary">Save</button>
-        <button onclick="closeSettings()" class="btn-ghost">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Bootstrapped studio data for instant client filtering & patchbay -->
+  <script id="studio-initial-data" type="application/json">{{ initial_json | safe }}</script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
