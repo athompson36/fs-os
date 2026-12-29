@@ -1,0 +1,40 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schema/mcp-servers.schema.json",
+  "notes": "Copy to config/mcp-servers.json to customize local studio MCP endpoints. Never put secrets or API keys in this file — use auth_env environment variables or .secrets/ (gitignored).",
+  "servers": [
+    {
+      "id": "fs-maestro",
+      "name": "fs-maestro MCP Server",
+      "role": "Studio orchestration and multi-agent control plane (attach repo/endpoint to discover live tools)",
+      "transport": "streamable-http",
+      "url": "",
+      "command": [],
+      "auth_env": "FS_MAESTRO_TOKEN",
+      "safety_policy": "confirm_before_write",
+      "enabled": true,
+      "timeout_sec": 4
+    },
+    {
+      "id": "neuralmix",
+      "name": "NeuralMix Studio 2.8",
+      "role": "FS-Tech DAW, 17 native JUCE 8 plugins (34 VST3/AU), 32 built-in DSP, FaderPort/NI hardware bridges, DMX & Acoustics",
+      "transport": "neuralmix-rest-mcp",
+      "url": "http://127.0.0.1:5001",
+      "mcp_path": "/api/mcp",
+      "auth_env": "",
+      "safety_policy": "confirm_before_write",
+      "enabled": true,
+      "timeout_sec": 2
+    },
+    {
+      "id": "fs-os",
+      "name": "fs-os Studio Core MCP",
+      "role": "Built-in studio truth server: hardware/MIDI maps, plugin catalog, project contexts, DAW rig generator, integrity checks",
+      "transport": "builtin",
+      "url": "local://fs-os",
+      "safety_policy": "read_and_safe_generate",
+      "enabled": true,
+      "timeout_sec": 5
+    }
+  ]
+}
